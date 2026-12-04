@@ -101,6 +101,8 @@ function seed() {
           calendar: { connected: true, enabled: true, account: 'ban@gmail.com', remindBefore: 15 },
           gmail: { connected: false, enabled: false, account: '', mode: 'important', senders: '', digestTime: '08:00' },
           weather: { connected: true, enabled: true, location: 'Hà Nội', time: '07:00' },
+          notion: { connected: false, enabled: false, account: '', page: 'Ghi chú nhanh', search: true, quiet: true },
+          todoist: { connected: false, enabled: false, account: '', project: 'Hộp thư đến', overdueTime: '20:00', quiet: true },
         },
         providers: {
           stt: { provider: 'groq', model: 'whisper-large-v3-turbo', key: 'gsk_live_demo_7a91c2d4e5f61234', test: null },
@@ -120,6 +122,8 @@ function seed() {
           calendar: { connected: false, enabled: false, account: '', remindBefore: 10 },
           gmail: { connected: false, enabled: false, account: '', mode: 'important', senders: '', digestTime: '08:00' },
           weather: { connected: true, enabled: true, location: 'TP. Hồ Chí Minh', time: '06:30' },
+          notion: { connected: false, enabled: false, account: '', page: 'Ghi chú nhanh', search: true, quiet: true },
+          todoist: { connected: false, enabled: false, account: '', project: 'Hộp thư đến', overdueTime: '20:00', quiet: true },
         },
         providers: {
           stt: { provider: 'system', model: 'Mặc định của hệ thống', key: '', test: null },

@@ -180,9 +180,9 @@ export function BarChart({ data, labels, height = 120, color = 'var(--ai-mid)', 
 /* ---------------- latency ---------------- */
 export const LAT_STEPS = [
   { key: 'vad', label: 'VAD', color: '#B8B1A6' },
-  { key: 'stt', label: 'STT', color: '#7F77DD' },
-  { key: 'llm', label: 'LLM (token đầu)', color: '#E8704A' },
-  { key: 'tts', label: 'TTS (câu đầu)', color: '#2F8F83' },
+  { key: 'stt', label: 'STT', color: '#5B8DEF' },
+  { key: 'llm', label: 'LLM (token đầu)', color: '#FF7A59' },
+  { key: 'tts', label: 'TTS (câu đầu)', color: '#3DBE85' },
 ]
 export const latTotal = (l) => l.vad + l.stt + l.llm + l.tts
 export function latLevel(ms) {

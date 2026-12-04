@@ -25,18 +25,39 @@ export const PLUGINS = {
     perms: ['Dùng vị trí bạn nhập (không dùng GPS)'],
     data: 'Tên thành phố và số liệu thời tiết được gửi cho mô hình AI. Không có dữ liệu cá nhân nào khác.',
   },
+  notion: {
+    name: 'Notion', icon: 'edit', tint: '#EFEAE6', ink: '#221C18', via: 'Notion',
+    desc: 'Ghi chú nhanh bằng giọng nói vào một trang bạn chọn, tìm lại ghi chú cũ.',
+    perms: ['Chỉ đọc và ghi vào trang được chọn', 'Không truy cập các trang khác'],
+    data: 'Nội dung bạn đọc cho robot ghi lại và tiêu đề các ghi chú khớp khi tìm kiếm.',
+  },
+  todoist: {
+    name: 'Todoist', icon: 'list', tint: '#FFEDE6', ink: '#9E3A1B', via: 'Todoist',
+    desc: 'Thêm việc cần làm bằng giọng nói, nhắc việc sắp đến hạn và quá hạn.',
+    perms: ['Xem công việc và dự án', 'Tạo và đánh dấu hoàn thành công việc'],
+    data: 'Tên công việc, hạn chót và tên dự án. Ghi chú bên trong công việc không được gửi.',
+  },
 }
-const SOON = [{ name: 'Nhà thông minh', icon: 'zap' }, { name: 'Nhạc & Podcast', icon: 'volume' }]
+export const PLUGIN_DEFAULTS = {
+  calendar: { connected: false, enabled: false, account: '', remindBefore: 15, quiet: true },
+  gmail: { connected: false, enabled: false, account: '', mode: 'important', senders: '', digestTime: '08:00', quiet: true },
+  weather: { connected: true, enabled: true, location: 'Hà Nội', time: '07:00', rain: true, quiet: true },
+  notion: { connected: false, enabled: false, account: '', page: 'Ghi chú nhanh', search: true, quiet: true },
+  todoist: { connected: false, enabled: false, account: '', project: 'Hộp thư đến', overdueTime: '20:00', quiet: true },
+}
+const plug = (robot, k) => ({ ...PLUGIN_DEFAULTS[k], ...(robot.plugins?.[k] || {}) })
+const viaOf = (p) => (p.google ? 'Google' : p.via)
+const SOON = [{ name: 'Nhạc & Podcast', icon: 'volume' }]
 
 export function Integrations({ robot, pluginKey }) {
   const { updateRobot } = useStore()
   const toast = useToast()
   if (pluginKey && PLUGINS[pluginKey]) return <PluginConfig robot={robot} k={pluginKey} />
-  const setEnabled = (k, v) => { updateRobot(robot.id, (r) => ({ ...r, plugins: { ...r.plugins, [k]: { ...r.plugins[k], enabled: v } } })); toast(`${PLUGINS[k].name}: ${v ? 'đã bật' : 'đã tắt'}`, 'info') }
+  const setEnabled = (k, v) => { updateRobot(robot.id, (r) => ({ ...r, plugins: { ...r.plugins, [k]: { ...plug(r, k), enabled: v } } })); toast(`${PLUGINS[k].name}: ${v ? 'đã bật' : 'đã tắt'}`, 'info') }
   return (
     <div className="grid-auto">
       {Object.entries(PLUGINS).map(([k, p]) => {
-        const s = robot.plugins[k]
+        const s = plug(robot, k)
         return (
           <div key={k} className="card col" style={{ gap: 14 }}>
             <div className="row">
@@ -68,11 +89,13 @@ export function Integrations({ robot, pluginKey }) {
   )
 }
 
+const VERB = { calendar: 'xem lịch của bạn', gmail: 'đọc và tóm tắt email', weather: 'báo thời tiết', notion: 'ghi chú và tìm lại ghi chú cũ', todoist: 'thêm và nhắc việc cần làm' }
+
 function PluginConfig({ robot, k }) {
   const p = PLUGINS[k]
   const { updateRobot, state } = useStore()
   const toast = useToast()
-  const [s, setS] = useState(robot.plugins[k])
+  const [s, setS] = useState(() => plug(robot, k))
   const [oauth, setOauth] = useState(false)
   const [failed, setFailed] = useState(false)
   const [disc, setDisc] = useState(false)
@@ -94,17 +117,17 @@ function PluginConfig({ robot, k }) {
 
       <div className="card section">
         <h3>Tài khoản</h3>
-        {p.google ? (
+        {viaOf(p) ? (
           s.connected ? (
             <div className="row wrap">
-              <GoogleLogo size={28} />
-              <div style={{ flex: 1 }}><b>{s.account || account}</b><div className="small muted">Đã kết nối qua Google</div></div>
+              {p.google ? <GoogleLogo size={28} /> : <span className="icon-tile" style={{ background: p.tint, color: p.ink, width: 36, height: 36 }}><Icon name={p.icon} size={18} /></span>}
+              <div style={{ flex: 1 }}><b>{s.account || account}</b><div className="small muted">Đã kết nối qua {viaOf(p)}</div></div>
               <button className="btn btn-danger-ghost btn-sm" onClick={() => setDisc(true)}>Ngắt kết nối</button>
             </div>
           ) : (
             <div className="row wrap">
-              <p className="muted" style={{ flex: 1, minWidth: 220 }}>Kết nối tài khoản Google để {robot.name} có thể {k === 'gmail' ? 'đọc và tóm tắt email' : 'xem lịch của bạn'}.</p>
-              <button className="btn btn-secondary btn-lg" onClick={() => setOauth(true)}><GoogleLogo /> Kết nối với Google</button>
+              <p className="muted" style={{ flex: 1, minWidth: 220 }}>Kết nối tài khoản {viaOf(p)} để {robot.name} có thể {VERB[k]}.</p>
+              <button className="btn btn-secondary btn-lg" onClick={() => setOauth(true)}>{p.google ? <GoogleLogo /> : <Icon name={p.icon} />} Kết nối với {viaOf(p)}</button>
             </div>
           )
         ) : (
@@ -144,15 +167,29 @@ function PluginConfig({ robot, k }) {
               <div className="field"><label htmlFor="wt">Giờ thông báo buổi sáng</label><input id="wt" type="time" className="input mono" value={s.time} onChange={(e) => setS({ ...s, time: e.target.value })} /></div>
             </div>
           )}
+          {k === 'weather' && (
+            <label className="row small" style={{ gap: 10, fontSize: 15 }}><input type="checkbox" checked={s.rain} onChange={(e) => setS({ ...s, rain: e.target.checked })} style={{ width: 18, height: 18, accentColor: 'var(--focus)' }} />Nhắc mang ô khi có khả năng mưa</label>
+          )}
+          {k === 'notion' && (<>
+            <div className="field"><label htmlFor="np">Trang lưu ghi chú nhanh</label><input id="np" className="input" style={{ maxWidth: 360 }} value={s.page} onChange={(e) => setS({ ...s, page: e.target.value })} placeholder="Ghi chú nhanh" /></div>
+            <label className="row" style={{ gap: 10, fontSize: 15 }}><input type="checkbox" checked={s.search} onChange={(e) => setS({ ...s, search: e.target.checked })} style={{ width: 18, height: 18, accentColor: 'var(--focus)' }} />Cho phép tìm trong ghi chú cũ khi được hỏi</label>
+          </>)}
+          {k === 'todoist' && (
+            <div className="grid-2">
+              <div className="field"><label htmlFor="tp">Dự án mặc định khi thêm việc</label><input id="tp" className="input" value={s.project} onChange={(e) => setS({ ...s, project: e.target.value })} placeholder="Hộp thư đến" /></div>
+              <div className="field"><label htmlFor="to">Giờ nhắc việc quá hạn</label><input id="to" type="time" className="input" value={s.overdueTime} onChange={(e) => setS({ ...s, overdueTime: e.target.value })} /></div>
+            </div>
+          )}
+          <label className="row" style={{ gap: 10, fontSize: 15 }}><input type="checkbox" checked={s.quiet} onChange={(e) => setS({ ...s, quiet: e.target.checked })} style={{ width: 18, height: 18, accentColor: 'var(--focus)' }} />Không chủ động nói trong giờ yên lặng</label>
           <div className="row"><div className="spacer" /><button className="btn btn-primary" onClick={() => persist(s, 'Đã lưu cài đặt tích hợp')}>Lưu cài đặt</button></div>
         </fieldset>
       </div>
 
       <div className="callout"><Icon name="sparkle" /><div><b>Dữ liệu gửi cho mô hình AI:</b> {p.data}</div></div>
 
-      <Modal open={oauth} onClose={() => setOauth(false)} title="Đăng nhập bằng Google" icon={<GoogleLogo size={32} />}>
+      <Modal open={oauth} onClose={() => setOauth(false)} title={`Cho phép truy cập ${viaOf(p)}`} icon={p.google ? <GoogleLogo size={32} /> : <span className="icon-tile" style={{ background: p.tint, color: p.ink }}><Icon name={p.icon} size={22} /></span>}>
         <div className="col" style={{ gap: 14 }}>
-          <p><b>Mochi Robot</b> muốn truy cập Tài khoản Google <b>{account}</b>:</p>
+          <p><b>Mochi Robot</b> muốn truy cập tài khoản {viaOf(p)} <b>{account}</b>:</p>
           <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }} className="col">{p.perms.map((x) => <li key={x} className="row small"><Icon name="check" size={16} style={{ color: 'var(--ok)' }} />{x}</li>)}</ul>
           <p className="small muted">Đây là màn hình mô phỏng cho bản demo.</p>
         </div>
@@ -161,7 +198,7 @@ function PluginConfig({ robot, k }) {
           <button className="btn btn-primary" onClick={() => { setOauth(false); setFailed(false); persist({ ...s, connected: true, enabled: true, account }, `Đã kết nối ${p.name}`) }}>Cho phép</button>
         </div>
       </Modal>
-      <ConfirmDialog open={disc} onClose={() => setDisc(false)} title={`Ngắt kết nối ${p.name}?`} confirmText="Ngắt kết nối" message={`${robot.name} sẽ không còn ${k === 'gmail' ? 'đọc email' : 'xem lịch'} của bạn. Quyền truy cập sẽ bị thu hồi.`} onConfirm={() => persist({ ...s, connected: false, enabled: false, account: '' }, 'Đã ngắt kết nối')} />
+      <ConfirmDialog open={disc} onClose={() => setDisc(false)} title={`Ngắt kết nối ${p.name}?`} confirmText="Ngắt kết nối" message={`${robot.name} sẽ không thể ${VERB[k]} nữa. Quyền truy cập sẽ bị thu hồi.`} onConfirm={() => persist({ ...s, connected: false, enabled: false, account: '' }, 'Đã ngắt kết nối')} />
     </div>
   )
 }

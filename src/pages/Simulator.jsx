@@ -384,14 +384,14 @@ export default function Simulator() {
         .sim-top { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
         .sim-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; padding: 20px; max-width: 1440px; width: 100%; margin: 0 auto; }
         .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 8px; position: relative; }
-        .robot-shell { padding: 14px; background: #EFE8DC; border-radius: 34px; box-shadow: var(--shadow-lg), inset 0 -6px 0 rgba(0,0,0,.06); }
-        [data-theme='dark'] .robot-shell { background: #2A2534; }
+        .robot-shell { padding: 16px; background: #23262D; border-radius: 38px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); }
+        [data-theme='dark'] .robot-shell { background: #23262D; }
         .phases { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; justify-content: center; }
         .phases li { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text-2); background: var(--bg-2); }
-        .phases li.on { background: var(--ai-soft); color: var(--ai); box-shadow: inset 0 0 0 2px var(--ai-mid); }
+        .phases li.on { background: var(--primary); color: var(--primary-ink); box-shadow: none; }
         .live-text { min-height: 24px; text-align: center; font-weight: 500; max-width: 520px; }
         .talk-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-        .talk { width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--primary-strong); color: var(--primary-ink); cursor: pointer; display: grid; place-items: center; box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 45%, transparent), inset 0 -4px 0 rgba(0,0,0,.12); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .1s, background .2s; position: relative; z-index: 1; }
+        .talk { width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--primary); color: var(--primary-ink); cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 0 var(--primary-edge), 0 18px 36px -12px color-mix(in srgb, var(--primary) 80%, transparent); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .1s, background .2s; position: relative; z-index: 1; }
         .talk:hover:not(:disabled) { filter: brightness(1.06); }
         .talk.rec { transform: scale(1.08); background: var(--err); }
         .talk.rec::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; border: 3px solid var(--err); opacity: .5; animation: ring 1.1s infinite; }
@@ -411,9 +411,9 @@ export default function Simulator() {
         .lat-table td { padding: 7px 6px; border-bottom: 1px solid var(--line); }
         .lat-table tr.avg td { font-weight: 700; border-bottom: 0; }
         .caret { animation: pulse .8s infinite; color: var(--ai); margin-left: 2px; }
-        .sim.demo { background: #0E0C13; justify-content: center; }
+        .sim.demo { background: #0C0E13; justify-content: center; }
         .sim.demo .sim-body { grid-template-columns: 1fr; place-items: center; }
-        .sim.demo .robot-shell { background: #1E1B26; box-shadow: none; }
+        .sim.demo .robot-shell { background: #23262D; box-shadow: none; }
         .sim.demo .talk-label { color: #A9A39A; }
         .exit-demo { position: fixed; top: 16px; right: 16px; color: #A9A39A; }
         @media (max-width: 1023px) { .sim-body { grid-template-columns: 1fr; padding: 12px; } .scroll { max-height: 360px; } .wave { width: 240px; } }

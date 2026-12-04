@@ -11,7 +11,6 @@ export const EXPRESSIONS = {
   disconnected: { label: 'Mất kết nối',   sx: 1,    sy: .12,  dx: 0,  dy: 6,  off: true },
 }
 
-export const EMOTION_EMOJI = { happy: '😊', sad: '😢', surprised: '😮', neutral: '🙂', sleepy: '😴', thinking: '🤔' }
 
 const EYES = [{ cx: 66, side: -1 }, { cx: 134, side: 1 }]
 
@@ -28,7 +27,7 @@ export default function RobotFace({ expression = 'neutral', size = 160, blink = 
       aria-label={label || `Khuôn mặt robot: ${e.label}`}
     >
       <svg viewBox="0 0 200 144" aria-hidden="true">
-        {e.ring && <circle cx="100" cy="72" r="64" fill="none" stroke="#7F77DD" strokeOpacity=".35" strokeWidth="2" strokeDasharray="4 6" />}
+        {e.ring && <rect className="ring" x="3" y="3" width="194" height="138" rx="30" fill="none" stroke="#FF7A59" strokeOpacity=".75" strokeWidth="5" />}
         <g className="eyes-all" style={{ transformBox: 'view-box' }}>
           {EYES.map((p, i) => (
             <g key={i} transform={`translate(${p.cx} 72)`}>
@@ -38,7 +37,7 @@ export default function RobotFace({ expression = 'neutral', size = 160, blink = 
                   transition: 'transform .32s cubic-bezier(.3,.7,.3,1.25), opacity .3s',
                   opacity: e.off ? .45 : 1,
                 }}>
-                  <rect x="-17" y="-26" width="34" height="52" rx="17" fill={eye} />
+                  <rect className="eye-shape" x="-17" y="-26" width="34" height="52" rx="17" fill={eye} />
                   {!e.off && <circle cx={6} cy={-12} r="4.5" fill="#fff" opacity=".55" />}
                 </g>
               </g>
@@ -51,15 +50,22 @@ export default function RobotFace({ expression = 'neutral', size = 160, blink = 
             </g>
           ))}
         </g>
+        {e.cover === 'happy' && (
+          <g fill="#FF7A59" opacity=".6">
+            <ellipse cx="50" cy="104" rx="13" ry="6" />
+            <ellipse cx="150" cy="104" rx="13" ry="6" />
+          </g>
+        )}
+        {expression === 'speaking' && <rect className="mouth" x="86" y="108" width="28" height="10" rx="5" fill={eye} />}
         {e.dots && (
-          <g fill="#B9B3F5">
+          <g fill="#8FA7B3">
             <circle className="think-dot" cx="150" cy="26" r="4" />
             <circle className="think-dot" cx="163" cy="20" r="4" />
             <circle className="think-dot" cx="176" cy="14" r="4" />
           </g>
         )}
         {e.zzz && (
-          <text className="zzz" x="152" y="40" fill="#B9B3F5" fontFamily="var(--font)" fontWeight="700" fontSize="20">z</text>
+          <text className="zzz" x="152" y="40" fill="#8FA7B3" fontFamily="var(--font)" fontWeight="700" fontSize="20">z</text>
         )}
         {e.off && (
           <g transform="translate(160 18)" stroke="#FF8A7E" strokeWidth="2.4" fill="none" strokeLinecap="round">

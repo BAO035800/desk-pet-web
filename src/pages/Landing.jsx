@@ -54,7 +54,6 @@ export default function Landing() {
 
       <section className="hero">
         <div className="hero-text">
-          <span className="badge badge-primary"><Icon name="sparkle" size={14} /> Robot đồng hành AI · tiếng Việt</span>
           <h1>Người bạn nhỏ trên bàn làm việc của bạn</h1>
           <p className="lead">Mochi trò chuyện bằng tiếng Việt, nhớ những điều bạn kể, nhắc lịch, đọc email quan trọng và báo thời tiết – với đôi mắt biết cười.</p>
           <div className="row wrap">

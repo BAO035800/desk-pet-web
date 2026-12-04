@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
-import RobotFace, { EMOTION_EMOJI, EXPRESSIONS } from '../components/RobotFace.jsx'
+import RobotFace, { EXPRESSIONS } from '../components/RobotFace.jsx'
 import { BarChart, ConfirmDialog, Empty, LatencyBar, LineChart, Modal, StatusBadge, latTotal, useToast } from '../components/ui.jsx'
 import { MEMORY_GROUPS, PRESETS, VOICES, dayLabels, fmtDate, fmtTime, fmtVnd, relTime, useStore } from '../data/store.jsx'
 import { Integrations, Providers, RobotSettings } from './RobotDetail2.jsx'
@@ -96,7 +96,7 @@ function ConvRow({ c, robotId, active }) {
   const last = c.turns.filter((t) => t.role === 'bot').slice(-1)[0]
   return (
     <Link to={`/app/robot/${robotId}/hoi-thoai/${c.id}`} className="list-item" style={{ textDecoration: 'none', color: 'inherit', background: active ? 'var(--primary-soft)' : undefined, borderRadius: active ? 12 : 0, paddingInline: 10 }}>
-      <span className="icon-tile" style={{ background: 'var(--ai-soft)', fontSize: 20 }} aria-hidden="true">{EMOTION_EMOJI[last?.emotion] || '🙂'}</span>
+      <span aria-hidden="true" style={{ flex: 'none' }}><RobotFace expression={last?.emotion || 'neutral'} size={48} blink={false} rounded={10} /></span>
       <div style={{ minWidth: 0, flex: 1 }}>
         <b>{c.title}</b>
         <p className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{last?.text}</p>
@@ -313,7 +313,7 @@ export function Turn({ t, name, streaming }) {
     <div className="msg bot" style={{ maxWidth: '88%' }}>
       <div>{t.text}{streaming && <span className="caret" aria-hidden="true">▍</span>}</div>
       <div className="msg-meta">
-        {t.emotion && <span className="badge badge-ai" title="Cảm xúc">{EMOTION_EMOJI[t.emotion] || '🙂'} {EXPRESSIONS[t.emotion]?.label.toLowerCase()}</span>}
+        {t.emotion && <span className="badge badge-off" title="Cảm xúc" style={{ paddingLeft: 4 }}><RobotFace expression={t.emotion} size={26} blink={false} rounded={6} label="" />{EXPRESSIONS[t.emotion]?.label.toLowerCase()}</span>}
         {t.lat && (
           <button type="button" className="btn btn-ghost btn-sm" style={{ '--h': '30px', padding: '0 8px', fontSize: 12.5 }} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
             <Icon name="zap" size={14} /> <span className="num">{latTotal(t.lat).toLocaleString('vi-VN')} ms</span> · {open ? 'Ẩn' : 'Phân tích độ trễ'}

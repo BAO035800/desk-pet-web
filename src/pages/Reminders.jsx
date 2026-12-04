@@ -120,9 +120,9 @@ export default function Reminders() {
         .week-day.today { outline: 2px solid var(--primary); background: var(--primary-soft); }
         .week-head { display: flex; flex-direction: column; align-items: center; padding-bottom: 4px; }
         .week-item { text-align: left; border: 0; border-left: 4px solid; border-radius: 8px; padding: 6px 8px; background: var(--card); color: var(--text); font: 500 13px/1.3 var(--font); cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
-        .src-manual { border-color: #A9A39A; } .src-calendar { border-color: #7F77DD; } .src-voice { border-color: #E8704A; }
+        .src-manual { border-color: #A9A39A; } .src-calendar { border-color: #5B8DEF; } .src-voice { border-color: #FF7A59; }
         i.legend { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: currentColor; }
-        i.legend.src-manual { background: #A9A39A } i.legend.src-calendar { background: #7F77DD } i.legend.src-voice { background: #E8704A }
+        i.legend.src-manual { background: #A9A39A } i.legend.src-calendar { background: #5B8DEF } i.legend.src-voice { background: #FF7A59 }
         @media (max-width: 900px) { .week { grid-template-columns: 1fr; } .week-day { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; } .week-head { flex-direction: row; gap: 6px; width: 64px; } }
       `}</style>
       {edit && <ReminderDialog key={edit.id || 'new'} value={edit} robots={robots} onClose={() => setEdit(null)} onSave={(r) => { saveReminder(r); toast(r.id ? 'Đã cập nhật lời nhắc' : 'Đã thêm lời nhắc'); setEdit(null) }} />}
