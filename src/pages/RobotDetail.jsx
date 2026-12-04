@@ -4,14 +4,15 @@ import Icon from '../components/Icon.jsx'
 import RobotFace, { EXPRESSIONS } from '../components/RobotFace.jsx'
 import { BarChart, ConfirmDialog, Empty, LatencyBar, LineChart, Modal, StatusBadge, latTotal, useToast } from '../components/ui.jsx'
 import { MEMORY_GROUPS, PRESETS, VOICES, dayLabels, fmtDate, fmtTime, fmtVnd, relTime, useStore } from '../data/store.jsx'
-import { Integrations, Providers, RobotSettings } from './RobotDetail2.jsx'
+import { Providers, RobotSettings } from './RobotDetail2.jsx'
+import { RobotPlugins } from './Plugins.jsx'
 
 const TABS = [
   { key: 'tong-quan', label: 'Tổng quan', icon: 'grid' },
   { key: 'tinh-cach', label: 'Tính cách', icon: 'heart' },
   { key: 'tri-nho', label: 'Trí nhớ', icon: 'sparkle' },
   { key: 'hoi-thoai', label: 'Hội thoại', icon: 'message' },
-  { key: 'tich-hop', label: 'Tích hợp', icon: 'plug' },
+  { key: 'plugin', label: 'Plugin', icon: 'plug' },
   { key: 'nha-cung-cap', label: 'Nhà cung cấp AI', icon: 'cpu' },
   { key: 'cai-dat', label: 'Cài đặt robot', icon: 'settings' },
 ]
@@ -46,7 +47,7 @@ export default function RobotDetail() {
         {tab === 'tinh-cach' && <Personality robot={robot} />}
         {tab === 'tri-nho' && <Memory robot={robot} />}
         {tab === 'hoi-thoai' && <Conversations robot={robot} convId={sub} />}
-        {tab === 'tich-hop' && <Integrations robot={robot} pluginKey={sub} />}
+        {(tab === 'plugin' || tab === 'tich-hop') && <RobotPlugins robot={robot} />}
         {tab === 'nha-cung-cap' && <Providers robot={robot} />}
         {tab === 'cai-dat' && <RobotSettings robot={robot} />}
       </div>

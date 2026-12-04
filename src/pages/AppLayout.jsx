@@ -6,6 +6,7 @@ import { useStore } from '../data/store.jsx'
 
 const NAV = [
   { to: '/app/robot', label: 'Robot của tôi', short: 'Robot', icon: 'robot' },
+  { to: '/app/plugin', label: 'Plugin', short: 'Plugin', icon: 'plug' },
   { to: '/app/loi-nhac', label: 'Lời nhắc', short: 'Lời nhắc', icon: 'bell' },
   { to: '/app/tai-khoan', label: 'Cài đặt tài khoản', short: 'Tài khoản', icon: 'settings' },
 ]
@@ -22,6 +23,8 @@ export function Brand({ to = '/' }) {
 function titleFor(path) {
   if (path.startsWith('/app/robot/')) return 'Chi tiết robot'
   if (path.startsWith('/app/robot')) return 'Robot của tôi'
+  if (path.startsWith('/app/plugin/')) return 'Cấu hình plugin'
+  if (path.startsWith('/app/plugin')) return 'Plugin'
   if (path.startsWith('/app/loi-nhac')) return 'Lời nhắc'
   if (path.startsWith('/app/tai-khoan')) return 'Cài đặt tài khoản'
   return ''

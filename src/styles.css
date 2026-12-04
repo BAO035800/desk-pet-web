@@ -315,3 +315,10 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
 .steps span { flex: 1; height: 5px; border-radius: 99px; background: var(--line); }
 .steps span.on { background: var(--primary); }
 @media (max-width: 639px) { .hide-sm { display: none; } }
+
+/* ---------- plugin table ---------- */
+.ptable { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px; }
+.ptable th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2); padding: 12px; }
+.ptable td { padding: 14px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.ptable th:first-child, .ptable td:first-child { padding-left: 20px; }
+.ptable th:last-child, .ptable td:last-child { padding-right: 20px; }

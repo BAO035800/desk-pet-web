@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { newEntry, seedPlugins } from './plugins.js'
 
 const KEY = 'mochi.state.v1'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -144,9 +145,11 @@ function seed() {
   }
 }
 
+const withPlugins = (s) => (s.plugins ? s : { ...s, plugins: seedPlugins(s.robots) })
+
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.robots) return s } catch (e) { /* ignore */ }
-  return seed()
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.robots) return withPlugins(s) } catch (e) { /* ignore */ }
+  return withPlugins(seed())
 }
 
 const Ctx = createContext(null)
@@ -167,7 +170,7 @@ export function StoreProvider({ children }) {
     login: (user) => setState((s) => ({ ...s, user })),
     logout: () => setState((s) => ({ ...s, user: null })),
     updateUser: (patch) => setState((s) => ({ ...s, user: { ...s.user, ...patch } })),
-    resetDemo: () => setState((s) => ({ ...seed(), user: s.user, theme: s.theme })),
+    resetDemo: () => setState((s) => ({ ...withPlugins(seed()), user: s.user, theme: s.theme })),
     updateRobot,
     addRobot: ({ name, preset }) => {
       const id = 'r' + uid()
@@ -181,7 +184,23 @@ export function StoreProvider({ children }) {
       setState((s) => ({ ...s, robots: [...s.robots, robot] }))
       return id
     },
-    removeRobot: (id) => setState((s) => ({ ...s, robots: s.robots.filter((r) => r.id !== id), reminders: s.reminders.filter((x) => x.robotId !== id) })),
+    removeRobot: (id) => setState((s) => ({
+      ...s, robots: s.robots.filter((r) => r.id !== id), reminders: s.reminders.filter((x) => x.robotId !== id),
+      plugins: { ...s.plugins, entries: Object.fromEntries(Object.entries(s.plugins.entries).map(([k, e]) => [k, { ...e, robots: e.robots.filter((r) => r !== id) }])) },
+    })),
+    updatePlugin: (pid, fn) => setState((s) => ({ ...s, plugins: { ...s.plugins, entries: { ...s.plugins.entries, [pid]: typeof fn === 'function' ? fn(s.plugins.entries[pid]) : { ...s.plugins.entries[pid], ...fn } } } })),
+    installPlugin: (m, patch = {}) => setState((s) => ({
+      ...s,
+      plugins: {
+        installed: s.plugins.installed.includes(m.id) ? s.plugins.installed : [...s.plugins.installed, m.id],
+        custom: m.source === 'custom' ? [...s.plugins.custom.filter((x) => x.id !== m.id), m] : s.plugins.custom,
+        entries: { ...s.plugins.entries, [m.id]: s.plugins.entries[m.id] || newEntry(m, { robots: s.robots.slice(0, 1).map((r) => r.id), ...patch }) },
+      },
+    })),
+    uninstallPlugin: (pid) => setState((s) => {
+      const entries = { ...s.plugins.entries }; delete entries[pid]
+      return { ...s, plugins: { installed: s.plugins.installed.filter((x) => x !== pid), custom: s.plugins.custom.filter((x) => x.id !== pid), entries } }
+    }),
     saveReminder: (rem) => setState((s) => ({ ...s, reminders: rem.id && s.reminders.some((x) => x.id === rem.id) ? s.reminders.map((x) => (x.id === rem.id ? rem : x)) : [...s.reminders, { ...rem, id: uid() }] })),
     deleteReminder: (id) => setState((s) => ({ ...s, reminders: s.reminders.filter((x) => x.id !== id) })),
     uid,

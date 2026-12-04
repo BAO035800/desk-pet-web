@@ -12,6 +12,7 @@ import RobotDetail from './pages/RobotDetail.jsx'
 import Reminders from './pages/Reminders.jsx'
 import Account from './pages/Account.jsx'
 import Simulator from './pages/Simulator.jsx'
+import Plugins, { PluginConfig } from './pages/Plugins.jsx'
 
 function RequireAuth({ children }) {
   const { state } = useStore()
@@ -37,6 +38,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="robot/:id" element={<RobotDetail />} />
               <Route path="robot/:id/:tab" element={<RobotDetail />} />
               <Route path="robot/:id/:tab/:sub" element={<RobotDetail />} />
+              <Route path="plugin" element={<Plugins />} />
+              <Route path="plugin/:pid" element={<PluginConfig />} />
               <Route path="loi-nhac" element={<Reminders />} />
               <Route path="tai-khoan" element={<Account />} />
             </Route>
