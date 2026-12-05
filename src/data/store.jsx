@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { newEntry, seedPlugins } from './plugins.js'
+import { seedAutomations } from './automations.js'
 
 const KEY = 'mochi.state.v1'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -145,7 +146,12 @@ function seed() {
   }
 }
 
-const withPlugins = (s) => (s.plugins ? s : { ...s, plugins: seedPlugins(s.robots) })
+const withPlugins = (s0) => {
+  let s = s0.plugins ? s0 : { ...s0, plugins: seedPlugins(s0.robots) }
+  if (!s.automations) s = { ...s, automations: seedAutomations(s.robots) }
+  if (!s.robots.some((r) => r.id === s.currentRobotId)) s = { ...s, currentRobotId: s.robots[0]?.id || null }
+  return s
+}
 
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.robots) return withPlugins(s) } catch (e) { /* ignore */ }
@@ -181,13 +187,20 @@ export function StoreProvider({ children }) {
         personality: { ...base.personality, name, selfCall: 'tớ', ownerCall: 'cậu', preset, description: PRESETS[preset].desc, voice: 'vi-north-f' },
         memories: [], conversations: [],
       }
-      setState((s) => ({ ...s, robots: [...s.robots, robot] }))
+      setState((s) => ({ ...s, robots: [...s.robots, robot], currentRobotId: id }))
       return id
     },
     removeRobot: (id) => setState((s) => ({
       ...s, robots: s.robots.filter((r) => r.id !== id), reminders: s.reminders.filter((x) => x.robotId !== id),
+      currentRobotId: s.currentRobotId === id ? (s.robots.find((r) => r.id !== id)?.id || null) : s.currentRobotId,
+      automations: s.automations.map((j) => ({ ...j, robots: j.robots.filter((r) => r !== id) })),
       plugins: { ...s.plugins, entries: Object.fromEntries(Object.entries(s.plugins.entries).map(([k, e]) => [k, { ...e, robots: e.robots.filter((r) => r !== id) }])) },
     })),
+    setCurrentRobot: (id) => setState((s) => ({ ...s, currentRobotId: id })),
+    saveJob: (job) => setState((s) => ({ ...s, automations: s.automations.some((j) => j.id === job.id) ? s.automations.map((j) => (j.id === job.id ? job : j)) : [job, ...s.automations] })),
+    removeJob: (id) => setState((s) => ({ ...s, automations: s.automations.filter((j) => j.id !== id) })),
+    updateJob: (id, patch) => setState((s) => ({ ...s, automations: s.automations.map((j) => (j.id === id ? { ...j, ...patch } : j)) })),
+    addRun: (id, run) => setState((s) => ({ ...s, automations: s.automations.map((j) => (j.id === id ? { ...j, runs: [run, ...j.runs].slice(0, 20) } : j)) })),
     updatePlugin: (pid, fn) => setState((s) => ({ ...s, plugins: { ...s.plugins, entries: { ...s.plugins.entries, [pid]: typeof fn === 'function' ? fn(s.plugins.entries[pid]) : { ...s.plugins.entries[pid], ...fn } } } })),
     installPlugin: (m, patch = {}) => setState((s) => ({
       ...s,

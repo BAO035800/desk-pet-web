@@ -15,25 +15,35 @@ function AuthShell({ children, face = 'happy', bubble }) {
         <p className="small muted" style={{ textAlign: 'center' }}>Bản demo – dữ liệu chỉ lưu trên trình duyệt của bạn.</p>
       </div>
       <div className="auth-art" aria-hidden="true">
-        <div className="bubble">{bubble}</div>
+        <div className="auth-blob" />
         <div className="desk-robot">
-          <RobotFace expression={face} size={260} />
+          <span className="arm" />
+          <div className="desk-robot-head"><RobotFace expression={face} size={280} /></div>
           <div className="desk-robot-body" />
+          <div className="bubble">{bubble}</div>
         </div>
-        <div className="desk-line" />
+        <div className="auth-cap"><b>Mochi đang chờ được trò chuyện với bạn</b><span>Đăng nhập để quản lý robot, plugin, hẹn giờ và những điều robot nhớ về bạn.</span></div>
       </div>
       <style>{`
         .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
         .auth-form { display: flex; flex-direction: column; padding: 28px clamp(20px, 5vw, 64px); gap: 20px; }
         .auth-inner { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; max-width: 420px; width: 100%; margin: 0 auto; }
-        .auth-art { position: relative; background: radial-gradient(circle at 60% 40%, var(--primary-soft), var(--ai-soft) 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; overflow: hidden; }
-        .desk-robot { display: flex; flex-direction: column; align-items: center; animation: bob 3.2s ease-in-out infinite; }
-        .desk-robot .face { border: 10px solid #F4EEE4; box-shadow: var(--shadow-lg); }
-        [data-theme='dark'] .desk-robot .face { border-color: #2D2838; }
-        .desk-robot-body { width: 150px; height: 36px; background: #F4EEE4; border-radius: 0 0 40px 40px; margin-top: -4px; box-shadow: var(--shadow); }
-        [data-theme='dark'] .desk-robot-body { background: #2D2838; }
-        .desk-line { width: 70%; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--primary) 30%, transparent); margin-top: -18px; }
-        .bubble { background: var(--card); padding: 12px 18px; border-radius: 18px 18px 18px 4px; box-shadow: var(--shadow); font-weight: 600; max-width: 280px; transform: translateX(80px); }
+        .auth-art { position: relative; background: #FFE7DD; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; overflow: hidden; padding: 48px; }
+        [data-theme='dark'] .auth-art { background: #2A1E19; }
+        .auth-blob { position: absolute; width: 520px; height: 520px; border-radius: 50%; background: #FFD7C7; top: 50%; left: 50%; transform: translate(-50%, -55%); }
+        [data-theme='dark'] .auth-blob { background: #3A2620; }
+        .desk-robot { position: relative; display: flex; flex-direction: column; align-items: center; }
+        .desk-robot-head { padding: 20px; border-radius: 40px; background: #FFF8F4; box-shadow: 0 2px 0 #EAD8CE, 0 30px 60px rgba(120,60,30,.18); }
+        .desk-robot-body { width: 170px; height: 30px; background: #F3DCD0; border-radius: 0 0 26px 26px; }
+        [data-theme='dark'] .desk-robot-head { background: #2A2623; } [data-theme='dark'] .desk-robot-body { background: #24201D; }
+        .arm { position: absolute; left: -40px; top: 150px; width: 22px; height: 70px; border-radius: 11px; background: #FFF8F4; box-shadow: 0 2px 0 #EAD8CE; transform-origin: 50% 100%; animation: wave 1.2s ease-in-out infinite; }
+        [data-theme='dark'] .arm { background: #2A2623; }
+        @keyframes wave { 0%,100% { transform: rotate(-20deg) } 50% { transform: rotate(18deg) } }
+        .bubble { position: absolute; right: -70px; top: -34px; background: var(--card); padding: 12px 16px; border-radius: 18px 18px 18px 6px; box-shadow: 0 10px 24px rgba(60,30,10,.12); font-weight: 700; font-size: 17px; max-width: 240px; }
+        .auth-cap { position: relative; max-width: 360px; text-align: center; display: flex; flex-direction: column; gap: 8px; }
+        .auth-cap b { font-size: 22px; line-height: 1.35; } .auth-cap span { color: #6B4A3C; font-size: 15px; line-height: 1.5; }
+        [data-theme='dark'] .auth-cap span { color: var(--text-2); }
+        @media (prefers-reduced-motion: reduce) { .arm { animation: none; } }
         @keyframes bob { 50% { transform: translateY(-8px) } }
         @media (max-width: 1023px) { .auth { grid-template-columns: 1fr; } .auth-art { display: none; } }
         .or { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: 13px; }

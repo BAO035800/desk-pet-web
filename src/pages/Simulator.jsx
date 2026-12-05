@@ -23,12 +23,12 @@ function useWidth() {
   return w
 }
 
-export default function Simulator() {
+export default function Simulator({ embedded = false, robotId: fixedRobotId }) {
   const { state, setTheme } = useStore()
   const toast = useToast()
   const [params, setParams] = useSearchParams()
   const robots = state.robots
-  const robotId = params.get('robot') || robots[0]?.id || 'demo'
+  const robotId = fixedRobotId || params.get('robot') || robots[0]?.id || 'demo'
   const robot = robots.find((r) => r.id === robotId)
   const persona = robot?.personality || { name: 'Mochi', selfCall: 'tớ', ownerCall: 'cậu' }
 
@@ -215,8 +215,21 @@ export default function Simulator() {
   const connBadge = { connected: ['badge-ok', 'wifi', mode === 'demo' ? 'Đã kết nối · demo cục bộ' : 'WebSocket đã kết nối'], connecting: ['badge-warn badge-live', 'refresh', 'Đang kết nối…'], disconnected: ['badge-off', 'wifiOff', 'Chưa kết nối'], error: ['badge-err', 'alert', 'Mất kết nối'] }[conn]
 
   return (
-    <div className={`sim ${demo ? 'demo' : ''}`}>
-      {!demo && (
+    <div className={`sim ${demo ? 'demo' : ''} ${embedded ? 'embedded' : ''}`}>
+      {!demo && embedded && (
+        <div className="page-head sim-head">
+          <div>
+            <h1>Thử {persona.name} trên web</h1>
+            <p>Robot ảo để kiểm tra tính cách, plugin và hẹn giờ trước khi dùng trên robot thật. {mode === 'server' ? 'Đang nối máy chủ qua WebSocket như một thiết bị thật.' : 'Đang chạy cục bộ trên trình duyệt.'}</p>
+          </div>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <span className={`badge ${connBadge[0]}`}><Icon name={connBadge[1]} size={14} />{connBadge[2]}</span>
+            <button className="btn btn-ghost btn-icon" onClick={() => setSound((s) => !s)} aria-label={sound ? 'Tắt tiếng robot' : 'Bật tiếng robot'} aria-pressed={sound}><Icon name={sound ? 'volume' : 'x'} /></button>
+            <button className="btn btn-secondary btn-sm" onClick={toggleDemo}><Icon name="maximize" size={16} /> Chế độ trình diễn</button>
+          </div>
+        </div>
+      )}
+      {!demo && !embedded && (
         <header className="sim-top">
           <Link to={state.user ? `/app/robot${robot ? '/' + robot.id : ''}` : '/'} className="btn btn-ghost btn-sm"><Icon name="chevronLeft" size={16} /> {state.user ? 'Web quản lý' : 'Trang chủ'}</Link>
           <div className="row" style={{ gap: 10 }}>
@@ -337,11 +350,15 @@ export default function Simulator() {
               {panel && (
                 <div className="col" style={{ gap: 14, marginTop: 14 }}>
                   <div className="grid-2" style={{ gap: 10 }}>
+                    {embedded ? (
+                      <div className="field"><span className="label">Robot</span><span className="small muted" style={{ paddingTop: 10 }}>{persona.name} · đổi ở ô chọn robot trên sidebar</span></div>
+                    ) : (
                     <div className="field"><label htmlFor="sr">Robot</label>
                       <select id="sr" className="select" value={robotId} onChange={(e) => { setParams({ robot: e.target.value }); setToken('dev_' + e.target.value + '_a8f3'); setMsgs([]); setTurns([]) }}>
                         {robots.length ? robots.map((r) => <option key={r.id} value={r.id}>{r.name}</option>) : <option value="demo">Mochi (demo)</option>}
                       </select>
                     </div>
+                    )}
                     <div className="field"><label htmlFor="sm">Chế độ</label>
                       <select id="sm" className="select" value={mode} onChange={(e) => { setMode(e.target.value); disconnect() }}>
                         <option value="demo">Demo cục bộ</option><option value="server">Máy chủ WebSocket</option>
@@ -381,6 +398,9 @@ export default function Simulator() {
 
       <style>{`
         .sim { min-height: 100vh; display: flex; flex-direction: column; }
+        .sim.embedded { min-height: 0; gap: 20px; }
+        .sim.embedded .sim-body { padding: 0; max-width: none; }
+        .sim.embedded .stage { --bg: #16181D; --bg-2: #23262D; --card: #1E2026; --line: #2F333B; --line-2: #3A3E47; --text: #F4EFEA; --text-2: #A9B0BB; background: var(--bg); color: var(--text); border-radius: 24px; padding: 28px; }
         .sim-top { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
         .sim-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; padding: 20px; max-width: 1440px; width: 100%; margin: 0 auto; }
         .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 8px; position: relative; }

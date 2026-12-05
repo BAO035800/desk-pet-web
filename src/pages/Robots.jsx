@@ -1,25 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import RobotFace from '../components/RobotFace.jsx'
 import { Empty, Modal, Skeleton, StatusBadge, useToast } from '../components/ui.jsx'
 import { PRESETS, relTime, useStore } from '../data/store.jsx'
 
 export default function Robots() {
-  const { state } = useStore()
-  const [adding, setAdding] = useState(false)
+  const { state, setCurrentRobot } = useStore()
+  const nav = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const [adding, setAdding] = useState(params.get('them') === '1')
   const [loading, setLoading] = useState(true)
-  useEffect(() => { const t = setTimeout(() => setLoading(false), 450); return () => clearTimeout(t) }, [])
+  useEffect(() => { const t = setTimeout(() => setLoading(false), 350); return () => clearTimeout(t) }, [])
+  useEffect(() => { if (params.get('them') === '1') { setAdding(true); setParams({}, { replace: true }) } }, [params, setParams])
   const robots = state.robots
+  const onlineCount = robots.filter((r) => r.status !== 'offline').length
+  const go = (r, to) => { setCurrentRobot(r.id); nav(to) }
 
   return (
     <div className="section">
-      <div className="row wrap">
-        <div className="col" style={{ gap: 2 }}>
-          <h2>Xin chào, {state.user.name.split(' ').slice(-1)[0]}!</h2>
-          <p className="muted">{robots.length ? `Bạn có ${robots.length} robot · ${robots.filter((r) => r.status !== 'offline').length} đang online` : 'Hãy kích hoạt robot đầu tiên của bạn.'}</p>
-        </div>
-        <div className="spacer" />
+      <div className="page-head">
+        <div><h1>Robot của tôi</h1><p>{robots.length ? `${robots.length} robot · ${onlineCount} đang trực tuyến` : 'Kích hoạt robot đầu tiên của bạn bằng mã 6 số hiện trên màn hình robot.'}</p></div>
         {robots.length > 0 && <button className="btn btn-primary" onClick={() => setAdding(true)}><Icon name="plus" /> Thêm robot</button>}
       </div>
 
@@ -32,10 +33,10 @@ export default function Robots() {
       ) : robots.length === 0 ? (
         <div className="card">
           <Empty expression="sleepy" title="Chưa có robot nào" action={<button className="btn btn-primary btn-lg" onClick={() => setAdding(true)}><Icon name="plus" /> Kích hoạt robot</button>}>
-            Cắm điện robot và kết nối wifi. Khi robot hiện <b>mã 6 số</b> trên màn hình, bấm "Kích hoạt robot" và nhập mã đó.
+            Cắm điện robot và kết nối Wi-Fi. Khi robot hiện <b>mã 6 số</b> trên màn hình, bấm “Kích hoạt robot” và nhập mã đó.
           </Empty>
           <div className="grid-3" style={{ marginTop: 8 }}>
-            {[['plug', 'Cắm điện & kết nối wifi'], ['key', 'Nhập mã 6 số trên màn hình'], ['message', 'Bắt đầu trò chuyện']].map(([ic, t], i) => (
+            {[['plug', 'Cắm điện cho robot'], ['wifi', 'Kết nối Wi-Fi của robot'], ['key', 'Nhập mã hiện trên màn hình']].map(([ic, t], i) => (
               <div key={i} className="row" style={{ padding: 14, background: 'var(--bg-2)', borderRadius: 14 }}>
                 <span className="icon-tile" style={{ background: 'var(--card)', color: 'var(--primary-strong)' }}><Icon name={ic} /></span>
                 <div><div className="small muted">Bước {i + 1}</div><b>{t}</b></div>
@@ -44,26 +45,32 @@ export default function Robots() {
           </div>
         </div>
       ) : (
-        <div className="grid-auto">
-          {robots.map((r) => (
-            <Link to={`/app/robot/${r.id}`} key={r.id} className={`card robot-card ${r.status === 'offline' ? 'offline' : ''}`} aria-label={`${r.name}, ${r.status === 'offline' ? 'offline' : 'đang online'}`}>
-              <div className="face-wrap" style={{ display: 'flex', justifyContent: 'center', padding: '8px 0', background: 'var(--bg-2)', borderRadius: 16 }}>
-                <RobotFace expression={r.status === 'offline' ? 'sleepy' : r.status === 'chatting' ? 'speaking' : r.face} size={170} eyeColor={r.eyeColor} />
-              </div>
-              <div className="row">
-                <h3 style={{ fontSize: 18 }}>{r.name}</h3>
-                <div className="spacer" />
-                <StatusBadge status={r.status} />
-              </div>
-              <div className="row small muted" style={{ justifyContent: 'space-between' }}>
-                <span className="row" style={{ gap: 6 }}><Icon name="clock" size={16} /> {r.lastChat ? `Trò chuyện ${relTime(r.lastChat)}` : 'Chưa trò chuyện'}</span>
-                <span className="row" style={{ gap: 6 }}><Icon name="message" size={16} /> <b className="num" style={{ color: 'var(--text)' }}>{r.todayChats}</b> hôm nay</span>
-              </div>
-            </Link>
-          ))}
+        <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+          {robots.map((r) => {
+            const off = r.status === 'offline'
+            const cur = r.id === state.currentRobotId
+            return (
+              <article key={r.id} className={`card robot-card ${off ? 'offline' : ''} ${cur ? 'current' : ''}`} aria-label={`${r.name}, ${off ? 'ngoại tuyến' : 'đang trực tuyến'}`}>
+                <div className="rc-stage">
+                  <RobotFace expression={off ? 'disconnected' : r.status === 'chatting' ? 'speaking' : r.face} size={180} eyeColor={r.eyeColor} />
+                  <span className={`badge ${off ? 'badge-off' : 'badge-ok'} rc-badge`}><span className="dot" />{off ? 'Ngoại tuyến' : r.status === 'chatting' ? 'Đang trò chuyện' : 'Trực tuyến'}</span>
+                  {cur && <span className="badge rc-cur">Đang chọn</span>}
+                </div>
+                <div className="col" style={{ gap: 6, padding: '0 4px' }}>
+                  <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 20 }}>{r.name}</h2><span className="badge badge-primary">{PRESETS[r.personality.preset]?.label || 'Tùy chỉnh'}</span></div>
+                  <p className="small muted">{off ? `Mất kết nối ${relTime(r.lastSeen).toLowerCase()}` : r.lastChat ? `Trò chuyện ${relTime(r.lastChat).toLowerCase()} · ${r.todayChats} lượt hôm nay` : 'Chưa trò chuyện'}</p>
+                  <p className="small" style={{ color: 'var(--text-2)' }}>Mã thiết bị <span className="mono">MC-{r.id.slice(-4).toUpperCase()}</span> · Firmware <span className="mono">{r.firmware}</span></p>
+                </div>
+                <div className="row" style={{ gap: 8 }}>
+                  <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => go(r, '/app/lich-su')}>Lịch sử</button>
+                  <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => go(r, '/app/tinh-cach')}>Cài đặt</button>
+                </div>
+              </article>
+            )
+          })}
           <button className="add-card" onClick={() => setAdding(true)}>
-            <span className="icon-tile" style={{ background: 'var(--card)' }}><Icon name="plus" size={24} /></span>
-            Thêm robot
+            <span className="icon-tile" style={{ background: 'var(--primary-soft)', color: 'var(--primary-strong)' }}><Icon name="plus" size={24} /></span>
+            <b>Thêm robot mới</b><span className="small muted">Nhập mã 6 số hiện trên robot</span>
           </button>
         </div>
       )}
@@ -140,7 +147,7 @@ function AddRobotDialog({ open, onClose }) {
       ) : (
         <>
           <button className="btn btn-secondary" onClick={onClose}>Đóng</button>
-          <button className="btn btn-primary" onClick={() => { onClose(); nav(`/app/robot/${newId}`) }}>Xem robot <Icon name="arrowRight" size={18} /></button>
+          <button className="btn btn-primary" onClick={() => { onClose(); nav('/app/tinh-cach') }}>Xem robot <Icon name="arrowRight" size={18} /></button>
         </>
       )}
     >

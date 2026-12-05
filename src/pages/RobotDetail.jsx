@@ -56,7 +56,7 @@ export default function RobotDetail() {
 }
 
 /* ---------------- Tổng quan ---------------- */
-function Overview({ robot }) {
+export function Overview({ robot }) {
   const labels = dayLabels()
   const offline = robot.status === 'offline'
   const lat = robot.latencyByDay.filter(Boolean)
@@ -82,7 +82,7 @@ function Overview({ robot }) {
         </div>
       </div>
       <div className="card">
-        <div className="card-title"><h3>Cuộc trò chuyện gần đây</h3><span className="spacer" /><Link className="small" to={`/app/robot/${robot.id}/hoi-thoai`}>Xem tất cả</Link></div>
+        <div className="card-title"><h3>Cuộc trò chuyện gần đây</h3><span className="spacer" /><Link className="small" to="/app/lich-su">Xem tất cả</Link></div>
         {robot.conversations.length === 0 ? <Empty expression="neutral" title="Chưa có cuộc trò chuyện">Hãy thử nói chuyện với robot hoặc mở robot giả lập.</Empty> : (
           <div className="list">
             {robot.conversations.slice(0, 4).map((c) => <ConvRow key={c.id} c={c} robotId={robot.id} />)}
@@ -96,7 +96,7 @@ function Overview({ robot }) {
 function ConvRow({ c, robotId, active }) {
   const last = c.turns.filter((t) => t.role === 'bot').slice(-1)[0]
   return (
-    <Link to={`/app/robot/${robotId}/hoi-thoai/${c.id}`} className="list-item" style={{ textDecoration: 'none', color: 'inherit', background: active ? 'var(--primary-soft)' : undefined, borderRadius: active ? 12 : 0, paddingInline: 10 }}>
+    <Link to={`/app/lich-su/${c.id}`} className="list-item" style={{ textDecoration: 'none', color: 'inherit', background: active ? 'var(--primary-soft)' : undefined, borderRadius: active ? 12 : 0, paddingInline: 10 }}>
       <span aria-hidden="true" style={{ flex: 'none' }}><RobotFace expression={last?.emotion || 'neutral'} size={48} blink={false} rounded={10} /></span>
       <div style={{ minWidth: 0, flex: 1 }}>
         <b>{c.title}</b>
@@ -109,7 +109,7 @@ function ConvRow({ c, robotId, active }) {
 }
 
 /* ---------------- Tính cách ---------------- */
-function Personality({ robot }) {
+export function Personality({ robot }) {
   const { updateRobot } = useStore()
   const toast = useToast()
   const [p, setP] = useState(robot.personality)
@@ -189,7 +189,7 @@ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
 /* ---------------- Trí nhớ ---------------- */
 const GROUP_STYLE = { 'Sở thích': 'badge-primary', 'Thông tin cá nhân': 'badge-ai', 'Sự kiện': 'badge-warn', 'Khác': 'badge-off' }
-function Memory({ robot }) {
+export function Memory({ robot }) {
   const { updateRobot, uid } = useStore()
   const toast = useToast()
   const [q, setQ] = useState('')
@@ -230,7 +230,7 @@ function Memory({ robot }) {
                   <div className="row wrap small muted" style={{ gap: 10 }}>
                     <span className={`badge ${GROUP_STYLE[m.group]}`}>{m.group}</span>
                     <span>Ghi nhớ {fmtDate(m.date)}</span>
-                    {m.convId ? <Link to={`/app/robot/${robot.id}/hoi-thoai/${m.convId}`} className="row" style={{ gap: 4 }}><Icon name="link" size={14} />Xem cuộc trò chuyện</Link> : <span>Thêm thủ công</span>}
+                    {m.convId ? <Link to={`/app/lich-su/${m.convId}`} className="row" style={{ gap: 4 }}><Icon name="link" size={14} />Xem cuộc trò chuyện</Link> : <span>Thêm thủ công</span>}
                   </div>
                 </div>
                 <button className="btn btn-ghost btn-icon" aria-label={`Sửa: ${m.text}`} onClick={() => setEdit(m)}><Icon name="edit" size={18} /></button>
@@ -269,7 +269,7 @@ function MemoryForm({ value, onClose, onSave }) {
 }
 
 /* ---------------- Hội thoại ---------------- */
-function Conversations({ robot, convId }) {
+export function Conversations({ robot, convId }) {
   const nav = useNavigate()
   const groups = useMemo(() => {
     const m = new Map()
@@ -277,7 +277,7 @@ function Conversations({ robot, convId }) {
     return [...m.entries()]
   }, [robot.conversations])
   const conv = robot.conversations.find((c) => c.id === convId)
-  if (!robot.conversations.length) return <div className="card"><Empty expression="neutral" title="Chưa có cuộc trò chuyện" action={<Link className="btn btn-ai" to={`/gia-lap?robot=${robot.id}`}><Icon name="play" /> Thử với robot giả lập</Link>}>Các phiên trò chuyện sẽ xuất hiện ở đây kèm phân tích độ trễ.</Empty></div>
+  if (!robot.conversations.length) return <div className="card"><Empty expression="neutral" title="Chưa có cuộc trò chuyện" action={<Link className="btn btn-ai" to="/app/tro-chuyen"><Icon name="play" /> Thử với robot giả lập</Link>}>Các phiên trò chuyện sẽ xuất hiện ở đây kèm phân tích độ trễ.</Empty></div>
   return (
     <div className="grid conv-grid" style={{ gridTemplateColumns: 'minmax(260px, 340px) minmax(0, 1fr)', alignItems: 'start' }}>
       <div className={`card ${conv ? 'hide-mobile' : ''}`} style={{ padding: 12 }}>
@@ -292,7 +292,7 @@ function Conversations({ robot, convId }) {
         {!conv ? <Empty expression="neutral" title="Chọn một phiên trò chuyện">Xem lại lời chủ, lời robot, cảm xúc và độ trễ từng lượt.</Empty> : (
           <div className="section">
             <div className="row">
-              <button className="btn btn-ghost btn-icon show-mobile" onClick={() => nav(`/app/robot/${robot.id}/hoi-thoai`)} aria-label="Quay lại danh sách"><Icon name="chevronLeft" /></button>
+              <button className="btn btn-ghost btn-icon show-mobile" onClick={() => nav('/app/lich-su')} aria-label="Quay lại danh sách"><Icon name="chevronLeft" /></button>
               <div><h3>{conv.title}</h3><p className="small muted">{fmtDate(conv.date)} lúc {fmtTime(conv.date)} · {conv.turns.length} lượt</p></div>
             </div>
             <div className="chat">{conv.turns.map((t, i) => <Turn key={i} t={t} name={robot.name} />)}</div>
