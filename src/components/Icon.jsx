@@ -48,6 +48,8 @@ const P = {
   plug: <><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4" /></>,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   send: <path d="M4 12 20 4l-6 16-3-7-7-1Z" />,
+  bluetooth: <path d="m7 7 10 10-5 4V3l5 4L7 17" />,
+  server: <><rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" /><path d="M7 7.5h.01M7 16.5h.01" /></>,
 }
 
 export default function Icon({ name, size = 20, stroke = 2, className, style, title }) {

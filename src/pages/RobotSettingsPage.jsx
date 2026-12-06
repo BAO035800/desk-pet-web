@@ -6,6 +6,7 @@ import { ConfirmDialog, Switch, useToast } from '../components/ui.jsx'
 import { relTime, useStore } from '../data/store.jsx'
 import { WithRobot } from './AppLayout.jsx'
 import { Personality } from './RobotDetail.jsx'
+import { BleRecoveryModal, ChangeWifiModal, RouterSwapModal } from './WifiFlows.jsx'
 
 export const LATEST_FIRMWARE = 'v0.4.2'
 
@@ -40,9 +41,18 @@ function DeviceSettings({ robot }) {
   const off = robot.status === 'offline'
   const init = () => ({ name: robot.name, q: { ...robot.settings }, d: { ...deviceDefaults(robot), ...(robot.device || {}) } })
   const [f, setF] = useState(init)
-  const [busy, setBusy] = useState(null) // 'restart' | 'update' | 'wifi'
+  const [busy, setBusy] = useState(null) // 'restart' | 'update' | 'lost'
   const [progress, setProgress] = useState(0)
-  const [confirm, setConfirm] = useState(null) // 'remove' | 'reset' | 'wifi'
+  const [confirm, setConfirm] = useState(null) // 'remove' | 'reset'
+  const [wifiFlow, setWifiFlow] = useState(null) // 'change' | 'ble' | 'router'
+  const applyWifi = (patch, extra = {}) => {
+    setF((x) => ({ ...x, d: { ...x.d, ...patch } }))
+    updateRobot(robot.id, (r) => ({ ...r, ...extra, device: { ...deviceDefaults(r), ...(r.device || {}), ...patch } }))
+  }
+  const loseWifi = () => {
+    setBusy('lost'); toast(`${robot.name} mất Wi-Fi, đang thử lại (tua nhanh 30 giây)`, 'info')
+    setTimeout(() => { setBusy(null); updateRobot(robot.id, { status: 'offline', lastSeen: new Date().toISOString() }); toast(`${robot.name} đã bật Bluetooth để cài lại Wi-Fi`, 'info') }, 2400)
+  }
   const setD = (p) => setF((x) => ({ ...x, d: { ...x.d, ...p } }))
   const setQ = (p) => setF((x) => ({ ...x, q: { ...x.q, ...p } }))
   const dirty = JSON.stringify(f) !== JSON.stringify(init())
@@ -78,7 +88,10 @@ function DeviceSettings({ robot }) {
         </dl>
         <button className="btn btn-secondary" onClick={restart} disabled={off || !!busy}><Icon name="refresh" size={16} />{busy === 'restart' ? 'Đang khởi động…' : 'Khởi động lại'}</button>
       </div>
-      {off && <div className="callout warn"><Icon name="wifiOff" /><div><b>{robot.name} đang ngoại tuyến.</b> Bạn vẫn chỉnh và lưu được, cài đặt sẽ được gửi xuống khi robot kết nối lại. Khởi động lại, cập nhật firmware và đổi Wi-Fi cần robot đang trực tuyến.</div></div>}
+      {off && (
+        <div className="callout warn"><Icon name="wifiOff" /><div style={{ flex: 1 }}><b>{robot.name} đang ngoại tuyến.</b> Nếu robot mất Wi-Fi, nó sẽ bật Bluetooth và hiện mã kết nối trên màn hình. Đứng gần robot để cài lại Wi-Fi. Các cài đặt khác vẫn lưu được và sẽ gửi xuống khi robot online.
+          <div style={{ marginTop: 10 }}><button className="btn btn-primary btn-sm" onClick={() => setWifiFlow('ble')}><Icon name="bluetooth" size={16} /> Kết nối lại qua Bluetooth</button></div></div></div>
+      )}
 
       <div className="settings-grid">
         <div className="col" style={{ gap: 20 }}>
@@ -107,14 +120,24 @@ function DeviceSettings({ robot }) {
         </div>
 
         <div className="col" style={{ gap: 20 }}>
-          <Section title="Kết nối Wi-Fi" right={<button className="btn btn-secondary btn-sm" disabled={off || !!busy} onClick={() => setConfirm('wifi')}>Đổi Wi-Fi</button>}>
+          <Section title="Kết nối Wi-Fi" right={off
+            ? <button className="btn btn-secondary btn-sm" onClick={() => setWifiFlow('ble')}><Icon name="bluetooth" size={16} /> Cài qua Bluetooth</button>
+            : <button className="btn btn-secondary btn-sm" disabled={!!busy} onClick={() => setWifiFlow('change')}>Đổi Wi-Fi</button>}>
             <dl className="kv">
               <div><dt>Mạng</dt><dd>{f.d.wifi}</dd></div>
               <div><dt>Tín hiệu</dt><dd>{signalText(f.d.signal)} <span className="muted num">({f.d.signal} dBm)</span></dd></div>
               <div><dt>Địa chỉ IP</dt><dd className="mono">{off ? '—' : f.d.ip}</dd></div>
               <div><dt>MAC</dt><dd className="mono">{f.d.mac}</dd></div>
+              <div><dt>Mạng dự phòng</dt><dd>{f.d.backupWifi || <span className="muted">Chưa có</span>}</dd></div>
             </dl>
             {f.d.signal < -72 && <p className="small" style={{ color: 'var(--warn)' }}>Tín hiệu yếu có thể làm robot trả lời chậm. Thử đặt robot gần bộ phát hơn.</p>}
+            {!off && (
+              <div className="row wrap demo-check" style={{ gap: 8 }}>
+                <span style={{ flex: 1, minWidth: 140 }}>Thử tình huống</span>
+                <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={loseWifi}><Icon name="wifiOff" size={16} /> {busy === 'lost' ? 'Đang thử lại…' : 'Mất Wi-Fi'}</button>
+                {f.d.backupWifi && <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => setWifiFlow('router')}><Icon name="refresh" size={16} /> Router đổi</button>}
+              </div>
+            )}
           </Section>
 
           <Section title="Firmware" desc={outdated ? `Đang dùng ${robot.firmware}, đã có bản ${LATEST_FIRMWARE}.` : `Đang dùng bản mới nhất ${robot.firmware}.`}
@@ -149,8 +172,9 @@ function DeviceSettings({ robot }) {
         onConfirm={() => { removeRobot(robot.id); toast(`Đã gỡ ${robot.name}`); nav('/app/robot') }} />
       <ConfirmDialog open={confirm === 'reset'} onClose={() => setConfirm(null)} title="Khôi phục cài đặt gốc?" confirmText="Khôi phục" message={`${robot.name} sẽ xóa Wi-Fi và cài đặt trên thiết bị rồi khởi động lại. Bạn cần kết nối Wi-Fi lại cho robot.`}
         onConfirm={() => { const d = deviceDefaults(robot); setF((x) => ({ ...x, d })); updateRobot(robot.id, { device: d }); restart() }} />
-      <ConfirmDialog open={confirm === 'wifi'} onClose={() => setConfirm(null)} title="Đổi Wi-Fi cho robot?" confirmText="Vào chế độ cài Wi-Fi" message={`${robot.name} sẽ ngắt mạng hiện tại và phát Wi-Fi “Mochi-${code.slice(3)}”. Dùng điện thoại kết nối vào đó để chọn mạng mới. Robot sẽ ngoại tuyến cho tới khi kết nối xong.`}
-        onConfirm={() => { updateRobot(robot.id, { status: 'offline', lastSeen: new Date().toISOString() }); toast(`${robot.name} đang ở chế độ cài Wi-Fi`, 'info') }} />
+      <ChangeWifiModal open={wifiFlow === 'change'} onClose={() => setWifiFlow(null)} robot={robot} device={f.d} onDone={(p) => { applyWifi(p); toast(p.wifi ? `${robot.name} đã chuyển sang ${p.wifi}` : `Đã lưu ${p.backupWifi} làm mạng dự phòng`) }} />
+      <RouterSwapModal open={wifiFlow === 'router'} onClose={() => setWifiFlow(null)} robot={robot} device={f.d} onDone={(p) => applyWifi(p)} />
+      <BleRecoveryModal open={wifiFlow === 'ble'} onClose={() => setWifiFlow(null)} robot={robot} device={f.d} onDone={(p) => { applyWifi(p, { status: 'online', lastSeen: new Date().toISOString() }); toast(`${robot.name} đã online lại`) }} />
     </div>
   )
 }
