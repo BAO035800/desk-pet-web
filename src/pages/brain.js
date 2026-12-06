@@ -15,7 +15,7 @@ export function reply(input, p) {
     [/(lịch|họp|hẹn|hôm nay có gì)/, () => ({ text: `Chiều nay ${you} có họp nhóm khóa luận lúc 3 giờ, 5 giờ đi đón em. ${Me} sẽ nhắc trước 15 phút.`, emotion: 'happy' })],
     [/(nhắc|đặt hẹn|báo thức)/, () => ({ text: `Ok! ${Me} đã tạo lời nhắc rồi, đến giờ ${me} sẽ gọi ${you}.`, emotion: 'happy' })],
     [/(email|thư|gmail)/, () => ({ text: `Có 2 email quan trọng: thầy hướng dẫn hẹn gặp thứ Năm, và thông báo học phí trước ngày 10.`, emotion: 'surprised' })],
-    [/(chuyện cười|kể chuyện|vui đi|đùa)/, () => ({ text: pick([`Tại sao robot không bao giờ hoảng? Vì tụi ${me} luôn giữ được bình tĩnh điện! Hihi.`, `Con mèo hỏi con robot: sao cậu không ngủ? Robot đáp: ${me} đang sạc giấc mơ!`]), emotion: 'happy' })],
+    [/(chuyện cười|kể chuyện|vui đi|đùa)/, () => ({ text: pick([`Tại sao robot không bao giờ hoảng? Vì tụi ${me} luôn giữ được bình tĩnh điện! Hihi.`, `Lập trình viên đi chợ, vợ dặn: mua 1 ổ bánh mì, nếu có trứng thì mua 6. Anh về với 6 ổ bánh mì!`]), emotion: 'happy' })],
     [/(buồn|mệt|chán|stress|áp lực)/, () => ({ text: `Ôi, thương ${you} ghê. Nghỉ năm phút, uống ly cà phê sữa đi, ${me} ngồi đây với ${you}.`, emotion: 'sad' })],
     [/(tên gì|là ai|bạn là)/, () => ({ text: `${Me} là ${p.name}, robot nhỏ trên bàn của ${you}. ${Me} biết trò chuyện, nhắc lịch và nhớ những gì ${you} kể.`, emotion: 'happy' })],
     [/(cảm ơn|cám ơn|thanks)/, () => ({ text: pick([`Không có chi! ${Me} vui lắm khi giúp được ${you}.`, `Hì hì, chuyện nhỏ mà!`]), emotion: 'happy' })],

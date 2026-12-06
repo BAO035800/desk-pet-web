@@ -17,12 +17,11 @@ function AuthShell({ children, face = 'happy', bubble }) {
       <div className="auth-art" aria-hidden="true">
         <div className="auth-blob" />
         <div className="desk-robot">
-          <span className="arm" />
           <div className="desk-robot-head"><RobotFace expression={face} size={280} /></div>
           <div className="desk-robot-body" />
           <div className="bubble">{bubble}</div>
         </div>
-        <div className="auth-cap"><b>Mochi đang chờ được trò chuyện với bạn</b><span>Đăng nhập để quản lý robot, plugin, hẹn giờ và những điều robot nhớ về bạn.</span></div>
+        <div className="auth-cap"><b>Một nơi để quản lý robot đồng hành của bạn</b><span>Đăng nhập để quản lý robot, plugin, hẹn giờ và những điều robot nhớ về bạn.</span></div>
       </div>
       <style>{`
         .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
@@ -36,14 +35,10 @@ function AuthShell({ children, face = 'happy', bubble }) {
         .desk-robot-head { padding: 20px; border-radius: 40px; background: #FFF8F4; box-shadow: 0 2px 0 #EAD8CE, 0 30px 60px rgba(120,60,30,.18); }
         .desk-robot-body { width: 170px; height: 30px; background: #F3DCD0; border-radius: 0 0 26px 26px; }
         [data-theme='dark'] .desk-robot-head { background: #2A2623; } [data-theme='dark'] .desk-robot-body { background: #24201D; }
-        .arm { position: absolute; left: -40px; top: 150px; width: 22px; height: 70px; border-radius: 11px; background: #FFF8F4; box-shadow: 0 2px 0 #EAD8CE; transform-origin: 50% 100%; animation: wave 1.2s ease-in-out infinite; }
-        [data-theme='dark'] .arm { background: #2A2623; }
-        @keyframes wave { 0%,100% { transform: rotate(-20deg) } 50% { transform: rotate(18deg) } }
         .bubble { position: absolute; right: -70px; top: -34px; background: var(--card); padding: 12px 16px; border-radius: 18px 18px 18px 6px; box-shadow: 0 10px 24px rgba(60,30,10,.12); font-weight: 700; font-size: 17px; max-width: 240px; }
         .auth-cap { position: relative; max-width: 360px; text-align: center; display: flex; flex-direction: column; gap: 8px; }
         .auth-cap b { font-size: 22px; line-height: 1.35; } .auth-cap span { color: #6B4A3C; font-size: 15px; line-height: 1.5; }
         [data-theme='dark'] .auth-cap span { color: var(--text-2); }
-        @media (prefers-reduced-motion: reduce) { .arm { animation: none; } }
         @keyframes bob { 50% { transform: translateY(-8px) } }
         @media (max-width: 1023px) { .auth { grid-template-columns: 1fr; } .auth-art { display: none; } }
         .or { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: 13px; }
@@ -76,10 +71,10 @@ export function Login() {
     setTimeout(() => finish({ name: email.split('@')[0], email, google: null }), 500)
   }
   return (
-    <AuthShell bubble="Chào cậu! Tớ nhớ cậu lắm đó ✦">
+    <AuthShell bubble="Chào bạn, hôm nay mình bắt đầu từ đâu?">
       <div className="col" style={{ gap: 6 }}>
         <h1>Đăng nhập</h1>
-        <p className="muted">Quản lý robot, tính cách và trí nhớ của bạn nhỏ trên bàn.</p>
+        <p className="muted">Quản lý robot, tính cách, plugin và hẹn giờ.</p>
       </div>
       <button className="btn btn-google btn-block" onClick={() => finish({ name: 'Nguyễn Gia Bảo', email: 'bao@gmail.com', google: 'bao@gmail.com' })}>
         <GoogleLogo /> Đăng nhập bằng Google
@@ -116,7 +111,7 @@ export function Register() {
     if (!Object.keys(er).length) finish({ name: f.name.trim(), email: f.email, google: null })
   }
   return (
-    <AuthShell face="surprised" bubble="Ồ, bạn mới! Mình làm quen nhé?">
+    <AuthShell face="surprised" bubble="Rất vui được làm quen với bạn.">
       <div className="col" style={{ gap: 6 }}>
         <h1>Tạo tài khoản</h1>
         <p className="muted">Chỉ mất một phút để bắt đầu kết bạn với robot của bạn.</p>
@@ -153,7 +148,7 @@ export function Forgot() {
   const [sent, setSent] = useState(false)
   const toast = useToast()
   return (
-    <AuthShell face={sent ? 'happy' : 'thinking'} bubble={sent ? 'Đã gửi thư rồi nè!' : 'Hmm… để tớ giúp cậu nhớ lại.'}>
+    <AuthShell face={sent ? 'happy' : 'thinking'} bubble={sent ? 'Đã gửi thư khôi phục.' : 'Mình giúp bạn lấy lại mật khẩu nhé.'}>
       <div className="col" style={{ gap: 6 }}>
         <h1>Quên mật khẩu</h1>
         <p className="muted">{sent ? `Chúng tôi đã gửi liên kết đặt lại mật khẩu tới ${email}. Hãy kiểm tra hộp thư (cả mục Spam).` : 'Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.'}</p>

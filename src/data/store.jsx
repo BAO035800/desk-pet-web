@@ -17,7 +17,7 @@ export const VOICES = [
   { id: 'vi-north-f', label: 'Bắc – Nữ trẻ (Ngọc)' },
   { id: 'vi-north-m', label: 'Bắc – Nam ấm (Minh)' },
   { id: 'vi-south-f', label: 'Nam – Nữ trong (Lan)' },
-  { id: 'vi-child', label: 'Giọng trẻ con (Bé Su)' },
+  { id: 'vi-central-f', label: 'Trung – Nữ nhẹ (Hà)' },
 ]
 export const PROVIDERS = {
   stt: { system: ['Mặc định của hệ thống'], openai: ['whisper-1', 'gpt-4o-mini-transcribe'], groq: ['whisper-large-v3-turbo'], gemini: ['gemini-2.5-flash'] },
@@ -91,7 +91,7 @@ function seed() {
         personality: { name: 'Mochi', selfCall: 'tớ', ownerCall: 'cậu', preset: 'playful', description: PRESETS.playful.desc, voice: 'vi-north-f', length: 'short' },
         memories: [
           { id: uid(), text: 'Chủ thích uống cà phê sữa', group: 'Sở thích', date: ago(60 * 24 * 3), convId: 'c2' },
-          { id: uid(), text: 'Chủ đang làm khóa luận tốt nghiệp về robot thú cưng', group: 'Thông tin cá nhân', date: ago(60 * 24 * 6), convId: 'c1' },
+          { id: uid(), text: 'Chủ đang làm khóa luận tốt nghiệp về nền tảng robot đồng hành AI', group: 'Thông tin cá nhân', date: ago(60 * 24 * 6), convId: 'c1' },
           { id: uid(), text: 'Họp nhóm khóa luận vào chiều thứ Ba hằng tuần', group: 'Sự kiện', date: ago(60 * 24 * 1), convId: 'c1' },
           { id: uid(), text: 'Chủ hay đi đón em lúc 5 giờ chiều', group: 'Thông tin cá nhân', date: ago(60 * 24 * 2), convId: 'c1' },
           { id: uid(), text: 'Thích nghe chuyện cười ngắn trước khi ngủ', group: 'Sở thích', date: ago(60 * 24 * 4), convId: 'c5' },
@@ -117,7 +117,7 @@ function seed() {
         id: 'r2', name: 'Bơ', status: 'offline', face: 'sleepy', firmware: 'v0.4.0', lastSeen: ago(60 * 30), lastChat: ago(60 * 31),
         todayChats: 0, weekChats: 41, avgLatency: 1890, cost: 12000,
         chatsByDay: [9, 7, 6, 8, 5, 6, 0], latencyByDay: [1910, 1850, 1990, 1870, 1820, 1900, 0],
-        personality: { name: 'Bơ', selfCall: 'Bơ', ownerCall: 'mẹ', preset: 'gentle', description: PRESETS.gentle.desc, voice: 'vi-child', length: 'short' },
+        personality: { name: 'Bơ', selfCall: 'Bơ', ownerCall: 'chị', preset: 'gentle', description: PRESETS.gentle.desc, voice: 'vi-central-f', length: 'short' },
         memories: [{ id: uid(), text: 'Mẹ thích trồng cây sen đá', group: 'Sở thích', date: ago(60 * 24 * 5), convId: null }],
         conversations: [],
         plugins: {

@@ -50,12 +50,6 @@ export default function RobotFace({ expression = 'neutral', size = 160, blink = 
             </g>
           ))}
         </g>
-        {e.cover === 'happy' && (
-          <g fill="#FF7A59" opacity=".6">
-            <ellipse cx="50" cy="104" rx="13" ry="6" />
-            <ellipse cx="150" cy="104" rx="13" ry="6" />
-          </g>
-        )}
         {expression === 'speaking' && <rect className="mouth" x="86" y="108" width="28" height="10" rx="5" fill={eye} />}
         {e.dots && (
           <g fill="#8FA7B3">

@@ -48,7 +48,7 @@ export default function Landing() {
       <section className="hero">
         <div className="hero-text">
           <h1>Người bạn nhỏ biết lắng nghe trên bàn làm việc của bạn</h1>
-          <p className="lead">Biến một chú robot ESP32 giá rẻ thành người bạn để bàn: trò chuyện bằng tiếng Việt, nhớ những điều bạn kể, nhắc lịch đúng giờ và bày tỏ cảm xúc bằng đôi mắt.</p>
+          <p className="lead">Một robot ESP32 nhỏ gọn trở thành người bạn đồng hành trên bàn làm việc: trò chuyện bằng tiếng Việt, nhớ những điều bạn kể, nhắc lịch đúng giờ và thể hiện cảm xúc qua màn hình.</p>
           <div className="row wrap">
             <a href="#dat-truoc" className="btn btn-primary btn-lg">Đăng ký đặt trước <Icon name="arrowRight" size={18} /></a>
             <Link to="/gia-lap" className="btn btn-secondary btn-lg"><Icon name="mic" size={18} /> Thử trên trình duyệt</Link>
@@ -62,7 +62,6 @@ export default function Landing() {
         <div className="hero-art" aria-hidden="true">
           <div className="hero-blob" />
           <div className="bot">
-            <div className="bot-ear l" /><div className="bot-ear r" />
             <div className="bot-head"><RobotFace expression={cycle[face]} size={296} /></div>
             <div className="bot-base" />
           </div>
@@ -87,7 +86,7 @@ export default function Landing() {
               <div className="col" style={{ gap: 10, flex: '1 1 200px' }}><h3>Trò chuyện tiếng Việt</h3><p>Giữ nút và nói tự nhiên, kể cả tiếng lóng hay nói trống không. Robot trả lời bằng giọng nói ấm áp.</p></div>
               <div className="col" style={{ gap: 8, flex: '1 1 240px' }} aria-label="Ví dụ hội thoại">
                 <span className="pb user">Ê Mochi, nay chán quá, kể gì vui đi</span>
-                <span className="pb bot">Ơ, sao vậy nè? Kể tớ nghe đi, rồi tớ kể cậu chuyện con mèo trốn học nha!</span>
+                <span className="pb bot">Có chuyện gì làm cậu chán vậy? Kể tớ nghe, hoặc mình nghỉ 5 phút nghe một bài nhạc nhé.</span>
               </div>
             </article>
             <article className="panel" style={{ background: '#F4F0FB' }}>
@@ -113,7 +112,7 @@ export default function Landing() {
           </div>
           <article id="ma-nguon-mo" className="panel oss">
             <div className="col" style={{ gap: 10, flex: '1 1 320px' }}><h3>Mã nguồn mở, dữ liệu của bạn</h3><p>Tự triển khai trên máy chủ riêng, dùng khóa API của bạn. Hội thoại và trí nhớ nằm trong tay bạn, không ở đâu khác.</p></div>
-            <pre aria-label="Lệnh triển khai"><span>$</span> git clone https://github.com/BAO035800/desk-pet-web{'\n'}<span>$</span> cd desk-pet-web &amp;&amp; docker compose up -d</pre>
+            <pre aria-label="Lệnh triển khai"><span>$</span> git clone https://github.com/BAO035800/desk-pet-web mochi{'\n'}<span>$</span> cd mochi &amp;&amp; docker compose up -d</pre>
           </article>
         </div>
       </section>
@@ -215,8 +214,6 @@ export default function Landing() {
         .hero-blob { position: absolute; inset: 40px 30px 30px; border-radius: 50%; background: var(--primary-soft); }
         .bot { position: relative; display: flex; flex-direction: column; align-items: center; }
         .bot-head { position: relative; padding: 22px; background: #FFF8F4; border-radius: 44px; box-shadow: 0 2px 0 #EAD8CE, 0 24px 48px rgba(120,60,30,.16); }
-        .bot-ear { position: absolute; top: -26px; width: 14px; height: 30px; border-radius: 7px; background: #F0C9B8; }
-        .bot-ear.l { left: 70px; } .bot-ear.r { right: 70px; }
         .bot-base { width: 180px; height: 34px; border-radius: 0 0 28px 28px; background: #F3DCD0; }
         [data-theme='dark'] .bot-head { background: #2A2623; box-shadow: 0 24px 48px rgba(0,0,0,.4); } [data-theme='dark'] .bot-base { background: #24201D; }
         .hero-desk { position: relative; width: 80%; height: 8px; border-radius: 4px; background: #E8D5CA; margin-top: 4px; }
