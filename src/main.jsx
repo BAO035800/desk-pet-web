@@ -14,7 +14,8 @@ import Simulator from './pages/Simulator.jsx'
 import Plugins, { PluginConfig } from './pages/Plugins.jsx'
 import Automations, { AutomationEdit } from './pages/Automations.jsx'
 import Admin from './pages/Admin.jsx'
-import { HistoryPage, LegacyRobotRedirect, MemoryPage, PersonalityPage, ProvidersPage, TestOnWebPage } from './pages/RobotPages.jsx'
+import { HistoryPage, LegacyRobotRedirect, MemoryPage, ProvidersPage, TestOnWebPage } from './pages/RobotPages.jsx'
+import RobotSettingsPage from './pages/RobotSettingsPage.jsx'
 
 function RequireAuth({ children }) {
   const { state } = useStore()
@@ -42,7 +43,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="robot/:id/:tab/:sub" element={<LegacyRobotRedirect />} />
               <Route path="thu-tren-web" element={<TestOnWebPage />} />
               <Route path="tro-chuyen" element={<Navigate to="/app/thu-tren-web" replace />} />
-              <Route path="tinh-cach" element={<PersonalityPage />} />
+              <Route path="cai-dat" element={<RobotSettingsPage />} />
+              <Route path="tinh-cach" element={<Navigate to="/app/cai-dat?tab=tinh-cach" replace />} />
               <Route path="tri-nho" element={<MemoryPage />} />
               <Route path="lich-su" element={<HistoryPage />} />
               <Route path="lich-su/:conv" element={<HistoryPage />} />

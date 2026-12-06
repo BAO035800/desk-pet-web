@@ -96,7 +96,7 @@ function ProviderBlock({ robot, b }) {
 }
 
 /* ======================= Cài đặt robot ======================= */
-const FACE_OPTS = [
+export const FACE_OPTS = [
   { id: 'happy', color: undefined, label: 'Vui vẻ' },
   { id: 'neutral', color: undefined, label: 'Điềm tĩnh' },
   { id: 'surprised', color: undefined, label: 'Tò mò' },

@@ -7,7 +7,7 @@ import { useStore } from '../data/store.jsx'
 export const NAV_GROUPS = [
   { label: 'Robot', items: [
     { to: '/app/robot', label: 'Robot của tôi', icon: 'grid' },
-    { to: '/app/tinh-cach', label: 'Tính cách', icon: 'heart' },
+    { to: '/app/cai-dat', label: 'Cài đặt robot', icon: 'settings' },
     { to: '/app/tri-nho', label: 'Trí nhớ', icon: 'list' },
     { to: '/app/lich-su', label: 'Lịch sử hội thoại', icon: 'clock' },
   ] },

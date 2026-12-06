@@ -389,3 +389,15 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
 .rc-badge { position: absolute; top: 12px; left: 12px; }
 .rc-cur { position: absolute; top: 12px; right: 12px; background: var(--primary); color: var(--primary-ink); }
 .add-card { flex-direction: column; gap: 10px; }
+
+/* ---------- cài đặt thiết bị ---------- */
+.device-facts { flex: 1 1 380px; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.device-facts dt, .kv dt { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+.device-facts dd, .kv dd { margin: 0; font-weight: 600; font-size: 14px; }
+.kv { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.save-bar { position: sticky; bottom: 16px; z-index: 15; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-lg); }
+.save-bar .btn-ghost { color: var(--bg); }
+@media (max-width: 1023px) { .save-bar { bottom: 96px; } }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 1180px) { .settings-grid { grid-template-columns: 1fr; } }
+@media (max-width: 639px) { .device-facts, .kv { grid-template-columns: 1fr; } }

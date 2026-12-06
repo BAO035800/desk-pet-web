@@ -4,8 +4,8 @@ import Icon from '../components/Icon.jsx'
 import { BarChart, LineChart } from '../components/ui.jsx'
 import { dayLabels, fmtVnd, relTime, useStore } from '../data/store.jsx'
 import { WithRobot } from './AppLayout.jsx'
-import { Conversations, Memory, Personality } from './RobotDetail.jsx'
-import { Providers, RobotSettings } from './RobotDetail2.jsx'
+import { Conversations, Memory } from './RobotDetail.jsx'
+import { Providers } from './RobotDetail2.jsx'
 import Simulator from './Simulator.jsx'
 
 function Head({ title, desc, children }) {
@@ -24,22 +24,6 @@ function OfflineNote({ robot }) {
 
 export function TestOnWebPage() {
   return <WithRobot>{(robot) => <Simulator key={robot.id} embedded robotId={robot.id} />}</WithRobot>
-}
-
-export function PersonalityPage() {
-  return (
-    <WithRobot>{(robot) => (
-      <div className="section">
-        <Head title={`Tính cách của ${robot.name}`} desc="Chọn một mẫu rồi tinh chỉnh tên, cách xưng hô, giọng nói và mô tả cho thật giống ý bạn." />
-        <OfflineNote robot={robot} />
-        <Personality key={robot.id} robot={robot} />
-        <div className="section" style={{ marginTop: 8 }}>
-          <h2 style={{ fontSize: 20 }}>Thiết bị</h2>
-          <RobotSettings key={robot.id} robot={robot} />
-        </div>
-      </div>
-    )}</WithRobot>
-  )
 }
 
 export function MemoryPage() {
@@ -96,7 +80,7 @@ export function ProvidersPage() {
 }
 
 // Đường dẫn cũ /app/robot/:id/:tab → chọn robot rồi chuyển sang trang mới.
-const TAB_TO = { 'tong-quan': '/app/lich-su', 'tinh-cach': '/app/tinh-cach', 'tri-nho': '/app/tri-nho', 'hoi-thoai': '/app/lich-su', plugin: '/app/plugin', 'tich-hop': '/app/plugin', 'nha-cung-cap': '/app/nha-cung-cap', 'cai-dat': '/app/tinh-cach' }
+const TAB_TO = { 'tong-quan': '/app/lich-su', 'tinh-cach': '/app/cai-dat?tab=tinh-cach', 'tri-nho': '/app/tri-nho', 'hoi-thoai': '/app/lich-su', plugin: '/app/plugin', 'tich-hop': '/app/plugin', 'nha-cung-cap': '/app/nha-cung-cap', 'cai-dat': '/app/cai-dat' }
 export function LegacyRobotRedirect() {
   const { id, tab = 'tong-quan', sub } = useParams()
   const { state, setCurrentRobot } = useStore()

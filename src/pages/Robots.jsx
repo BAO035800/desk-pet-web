@@ -63,7 +63,7 @@ export default function Robots() {
                 </div>
                 <div className="row" style={{ gap: 8 }}>
                   <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => go(r, '/app/lich-su')}>Lịch sử</button>
-                  <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => go(r, '/app/tinh-cach')}>Cài đặt</button>
+                  <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => go(r, '/app/cai-dat')}>Cài đặt</button>
                 </div>
               </article>
             )
@@ -147,7 +147,7 @@ function AddRobotDialog({ open, onClose }) {
       ) : (
         <>
           <button className="btn btn-secondary" onClick={onClose}>Đóng</button>
-          <button className="btn btn-primary" onClick={() => { onClose(); nav('/app/tinh-cach') }}>Xem robot <Icon name="arrowRight" size={18} /></button>
+          <button className="btn btn-primary" onClick={() => { onClose(); nav('/app/cai-dat') }}>Xem robot <Icon name="arrowRight" size={18} /></button>
         </>
       )}
     >
