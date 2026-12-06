@@ -6,7 +6,6 @@ import { ConfirmDialog, Switch, useToast } from '../components/ui.jsx'
 import { relTime, useStore } from '../data/store.jsx'
 import { WithRobot } from './AppLayout.jsx'
 import { Personality } from './RobotDetail.jsx'
-import { FACE_OPTS } from './RobotDetail2.jsx'
 
 export const LATEST_FIRMWARE = 'v0.4.2'
 
@@ -14,7 +13,7 @@ export const LATEST_FIRMWARE = 'v0.4.2'
 export const deviceDefaults = (r) => ({
   wifi: r.id === 'r2' ? 'Nha-Tro-2.4G' : 'Nha-Minh-5G', signal: r.id === 'r2' ? -78 : -54,
   ip: `192.168.1.${20 + (r.id.charCodeAt(r.id.length - 1) % 60)}`, mac: `A4:CF:12:${r.id.slice(-2).toUpperCase().padStart(2, '0')}:7B:3E`,
-  volume: 60, brightness: 80, nightDim: true, wakeOn: true, wakeWord: `${r.name} ơi`, sensitivity: 'medium', listenLight: true,
+  wakeOn: true, wakeWord: `${r.name} ơi`, sensitivity: 'medium', listenLight: true,
   autoUpdate: true,
 })
 
@@ -33,21 +32,13 @@ function Section({ title, desc, children, right }) {
   )
 }
 
-function Range({ id, label, value, onChange, suffix = '%' }) {
-  return (
-    <div className="field">
-      <label htmlFor={id} className="row" style={{ justifyContent: 'space-between' }}>{label}<span className="muted num" style={{ fontWeight: 500 }}>{value}{suffix}</span></label>
-      <input id={id} type="range" min="0" max="100" step="5" value={value} onChange={(e) => onChange(Number(e.target.value))} style={{ accentColor: 'var(--focus)' }} />
-    </div>
-  )
-}
 
 function DeviceSettings({ robot }) {
   const { updateRobot, removeRobot } = useStore()
   const toast = useToast()
   const nav = useNavigate()
   const off = robot.status === 'offline'
-  const init = () => ({ name: robot.name, faceIdx: robot.faceIdx ?? 0, q: { ...robot.settings }, d: { ...deviceDefaults(robot), ...(robot.device || {}) } })
+  const init = () => ({ name: robot.name, q: { ...robot.settings }, d: { ...deviceDefaults(robot), ...(robot.device || {}) } })
   const [f, setF] = useState(init)
   const [busy, setBusy] = useState(null) // 'restart' | 'update' | 'wifi'
   const [progress, setProgress] = useState(0)
@@ -60,7 +51,7 @@ function DeviceSettings({ robot }) {
 
   const save = () => {
     const name = f.name.trim() || robot.name
-    updateRobot(robot.id, (r) => ({ ...r, name, faceIdx: f.faceIdx, face: FACE_OPTS[f.faceIdx].id, eyeColor: FACE_OPTS[f.faceIdx].color, personality: { ...r.personality, name }, settings: f.q, device: f.d }))
+    updateRobot(robot.id, (r) => ({ ...r, name, personality: { ...r.personality, name }, settings: f.q, device: f.d }))
     toast(off ? `Đã lưu. Cài đặt sẽ gửi xuống ${name} khi robot kết nối lại.` : `Đã lưu và gửi xuống ${name}`)
   }
   const restart = () => { setBusy('restart'); setTimeout(() => { setBusy(null); toast(`${robot.name} đã khởi động lại`) }, 1800) }
@@ -91,23 +82,8 @@ function DeviceSettings({ robot }) {
 
       <div className="settings-grid">
         <div className="col" style={{ gap: 20 }}>
-          <Section title="Tên và khuôn mặt" desc="Tên hiển thị trên web và là tên robot tự xưng khi giới thiệu.">
+          <Section title="Tên robot" desc="Tên hiển thị trên web và là tên robot tự xưng khi giới thiệu.">
             <div className="field"><label htmlFor="dn">Tên robot</label><input id="dn" className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-            <div className="field"><span className="label">Khuôn mặt trên màn hình</span>
-              <div className="row wrap" role="radiogroup" aria-label="Khuôn mặt">
-                {FACE_OPTS.map((o, i) => (
-                  <button key={i} type="button" role="radio" aria-checked={f.faceIdx === i} aria-label={o.label} onClick={() => setF({ ...f, faceIdx: i })} style={{ padding: 3, borderRadius: 16, border: `3px solid ${f.faceIdx === i ? 'var(--primary)' : 'transparent'}`, background: 'none', cursor: 'pointer' }}>
-                    <RobotFace expression={o.id} size={60} eyeColor={o.color} blink={false} label="" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Section>
-
-          <Section title="Âm thanh và màn hình">
-            <Range id="dv" label="Âm lượng loa" value={f.d.volume} onChange={(v) => setD({ volume: v })} />
-            <Range id="db" label="Độ sáng màn hình" value={f.d.brightness} onChange={(v) => setD({ brightness: v })} />
-            <label className="row check"><input type="checkbox" checked={f.d.nightDim} onChange={(e) => setD({ nightDim: e.target.checked })} />Tự giảm sáng trong giờ yên lặng</label>
           </Section>
 
           <Section title="Micro và từ đánh thức" desc="Cách robot biết bạn đang gọi nó.">
@@ -121,6 +97,13 @@ function DeviceSettings({ robot }) {
             </div>
             <label className="row check"><input type="checkbox" checked={f.d.listenLight} onChange={(e) => setD({ listenLight: e.target.checked })} />Hiện viền sáng khi robot đang nghe</label>
           </Section>
+          <Section title="Giờ yên lặng" desc="Robot không chủ động nói (nhắc lịch, hẹn giờ, báo email) trong khoảng giờ này. Bạn vẫn gọi robot được." right={<Switch checked={f.q.quietOn} onChange={(v) => setQ({ quietOn: v })} label="Bật giờ yên lặng" />}>
+            <div className="grid-2" style={{ opacity: f.q.quietOn ? 1 : 0.5 }}>
+              <div className="field"><label htmlFor="qf">Từ</label><input id="qf" type="time" className="input" disabled={!f.q.quietOn} value={f.q.quietFrom} onChange={(e) => setQ({ quietFrom: e.target.value })} /></div>
+              <div className="field"><label htmlFor="qt">Đến</label><input id="qt" type="time" className="input" disabled={!f.q.quietOn} value={f.q.quietTo} onChange={(e) => setQ({ quietTo: e.target.value })} /></div>
+            </div>
+          </Section>
+
         </div>
 
         <div className="col" style={{ gap: 20 }}>
@@ -132,13 +115,6 @@ function DeviceSettings({ robot }) {
               <div><dt>MAC</dt><dd className="mono">{f.d.mac}</dd></div>
             </dl>
             {f.d.signal < -72 && <p className="small" style={{ color: 'var(--warn)' }}>Tín hiệu yếu có thể làm robot trả lời chậm. Thử đặt robot gần bộ phát hơn.</p>}
-          </Section>
-
-          <Section title="Giờ yên lặng" desc="Robot không chủ động nói (nhắc lịch, hẹn giờ, báo email) trong khoảng giờ này. Bạn vẫn gọi robot được." right={<Switch checked={f.q.quietOn} onChange={(v) => setQ({ quietOn: v })} label="Bật giờ yên lặng" />}>
-            <div className="grid-2" style={{ opacity: f.q.quietOn ? 1 : 0.5 }}>
-              <div className="field"><label htmlFor="qf">Từ</label><input id="qf" type="time" className="input" disabled={!f.q.quietOn} value={f.q.quietFrom} onChange={(e) => setQ({ quietFrom: e.target.value })} /></div>
-              <div className="field"><label htmlFor="qt">Đến</label><input id="qt" type="time" className="input" disabled={!f.q.quietOn} value={f.q.quietTo} onChange={(e) => setQ({ quietTo: e.target.value })} /></div>
-            </div>
           </Section>
 
           <Section title="Firmware" desc={outdated ? `Đang dùng ${robot.firmware}, đã có bản ${LATEST_FIRMWARE}.` : `Đang dùng bản mới nhất ${robot.firmware}.`}
