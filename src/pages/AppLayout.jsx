@@ -14,8 +14,7 @@ export const NAV_GROUPS = [
   { label: 'Kết nối', items: [
     { to: '/app/plugin', label: 'Plugin', icon: 'plug' },
     { to: '/app/nha-cung-cap', label: 'Nhà cung cấp AI', icon: 'cpu' },
-    { to: '/app/hen-gio', label: 'Hẹn giờ', icon: 'zap' },
-    { to: '/app/loi-nhac', label: 'Lời nhắc', icon: 'bell' },
+    { to: '/app/hen-gio', label: 'Hẹn giờ', icon: 'clock' },
   ] },
   { label: 'Thử nghiệm', items: [{ to: '/app/thu-tren-web', label: 'Thử trên web', icon: 'play' }] },
   { label: 'Quản trị', items: [{ to: '/app/admin', label: 'Admin', icon: 'shield' }] },
@@ -24,7 +23,7 @@ const BOTTOM = [
   { to: '/app/robot', label: 'Robot', icon: 'grid' },
   { to: '/app/tri-nho', label: 'Trí nhớ', icon: 'list' },
   { to: '/app/plugin', label: 'Plugin', icon: 'plug' },
-  { to: '/app/hen-gio', label: 'Hẹn giờ', icon: 'zap' },
+  { to: '/app/hen-gio', label: 'Hẹn giờ', icon: 'clock' },
 ]
 
 export function Brand({ to = '/' }) {

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { newEntry, seedPlugins } from './plugins.js'
-import { seedAutomations } from './automations.js'
+import { remindersToJobs, seedAutomations } from './automations.js'
 
 const KEY = 'mochi.state.v1'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -149,6 +149,8 @@ function seed() {
 const withPlugins = (s0) => {
   let s = s0.plugins ? s0 : { ...s0, plugins: seedPlugins(s0.robots) }
   if (!s.automations) s = { ...s, automations: seedAutomations(s.robots) }
+  // Lời nhắc đã gộp vào Hẹn giờ: chuyển dữ liệu cũ một lần
+  if (s.reminders?.length) s = { ...s, automations: [...remindersToJobs(s.reminders), ...s.automations], reminders: [] }
   if (!s.robots.some((r) => r.id === s.currentRobotId)) s = { ...s, currentRobotId: s.robots[0]?.id || null }
   return s
 }

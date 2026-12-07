@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import RobotFace from '../components/RobotFace.jsx'
-import { ConfirmDialog, Empty, Switch, useToast } from '../components/ui.jsx'
+import { ConfirmDialog, Empty, Modal, Switch, useToast } from '../components/ui.jsx'
 import { relTime, fmtTime, useStore } from '../data/store.jsx'
 import { pluginStatus } from '../data/plugins.js'
 import {
   ACTIONS, CRON_PRESETS, DAY_FULL, DAY_SHORT, EVENTS, FREQS, MODES, RESULT_MODES, RETRIES, TRIGGERS, WEEK_ORDER,
-  describeAction, describeTrigger, fmtRun, newJob, nextRuns, triggerCron, triggerError,
+  SIMPLE_REPEAT, SOURCES, describeAction, describeTrigger, fmtRun, isReminder, newJob, newReminder, nextRuns, simpleRepeatOf, triggerCron, triggerError, triggerFromSimple,
 } from '../data/automations.js'
 import { useManifests } from './Plugins.jsx'
 import { useCurrentRobot } from './AppLayout.jsx'
 
-const ICON = { ai: 'sparkle', tool: 'plug', mode: 'moon' }
-const TINT = { ai: ['var(--primary-soft)', 'var(--primary-strong)'], tool: ['var(--ai-soft)', 'var(--ai)'], mode: ['#F4F0FB', '#4B2FA8'] }
+const ICON = { say: 'bell', ai: 'sparkle', tool: 'plug', mode: 'moon' }
+const TINT = { say: ['var(--warn-soft)', 'var(--warn)'], ai: ['var(--primary-soft)', 'var(--primary-strong)'], tool: ['var(--ai-soft)', 'var(--ai)'], mode: ['#F4F0FB', '#4B2FA8'] }
 const sec = (ms) => `${(ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} giây`
 
 // Mô phỏng một lần chạy (bản demo chưa có máy chủ lịch).
@@ -32,6 +32,7 @@ function simulateRun(job, state, byId) {
     }
   }
   if (robot.status === 'offline' && !job.options.catchUp) return { ok: false, ms: 0, out: `${robot.name} đang ngoại tuyến, bỏ qua lần chạy này.` }
+  if (a.type === 'say') return { ok: true, ms: 900, out: `“${a.say || `${robot.personality.ownerCall[0].toUpperCase() + robot.personality.ownerCall.slice(1)} ơi, nhớ ${a.text.charAt(0).toLowerCase() + a.text.slice(1)} nha.`}”` }
   if (a.type === 'mode') return { ok: true, ms: 200, out: `Đã chuyển ${robot.name} sang chế độ ${MODES.find((x) => x.key === a.mode)?.label.toLowerCase()}.` }
   if (a.type === 'tool') return { ok: true, ms: 640, out: `${a.tool} trả về kết quả, robot ${a.result === 'silent' ? 'đã lưu vào lịch sử' : 'đã đọc cho bạn nghe'}.` }
   return { ok: true, ms: 2100, out: `“Xin chào ${robot.personality.ownerCall}! ${robot.personality.selfCall[0].toUpperCase() + robot.personality.selfCall.slice(1)} đã làm xong việc: ${a.prompt.slice(0, 70)}${a.prompt.length > 70 ? '…' : ''}”` }
@@ -42,12 +43,16 @@ export default function Automations() {
   const { state, updateJob, addRun } = useStore()
   const { byId } = useManifests()
   const toast = useToast()
-  const [filter, setFilter] = useState('all')
+  const [params, setParams] = useSearchParams()
+  const filter = ['nhac', 'tu-dong', 'loi', 'tat'].includes(params.get('loai')) ? params.get('loai') : 'all'
+  const setFilter = (k) => setParams(k === 'all' ? {} : { loai: k }, { replace: true })
+  const [remEdit, setRemEdit] = useState(null)
   const [running, setRunning] = useState(null)
   const robotName = (id) => state.robots.find((r) => r.id === id)?.name
   const jobs = state.automations
   const lastOk = (j) => (j.runs[0] ? j.runs[0].ok : null)
-  const shown = jobs.filter((j) => filter === 'all' || (filter === 'on' ? j.enabled : filter === 'off' ? !j.enabled : lastOk(j) === false))
+  const shown = jobs.filter((j) => filter === 'all' || (filter === 'nhac' ? isReminder(j) : filter === 'tu-dong' ? !isReminder(j) : filter === 'tat' ? !j.enabled : lastOk(j) === false))
+  const nRem = jobs.filter(isReminder).length
   const run = (j) => {
     setRunning(j.id)
     setTimeout(() => {
@@ -64,16 +69,19 @@ export default function Automations() {
   return (
     <div className="section">
       <div className="page-head">
-        <div><h1>Hẹn giờ</h1><p>Tác vụ tự động chạy theo lịch hoặc khi có sự kiện: giao việc cho AI, gọi công cụ plugin, hay đổi chế độ robot.</p></div>
-        <Link to="/app/hen-gio/moi" className="btn btn-primary"><Icon name="plus" /> Tạo tác vụ</Link>
+        <div><h1>Hẹn giờ</h1><p>Mọi việc robot làm theo giờ: lời nhắc đơn giản, hoặc tác vụ tự động như giao việc cho AI, gọi plugin, đổi chế độ.</p></div>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button className="btn btn-secondary" onClick={() => setRemEdit('new')}><Icon name="bell" /> Lời nhắc</button>
+          <Link to="/app/hen-gio/moi" className="btn btn-primary"><Icon name="plus" /> Tác vụ tự động</Link>
+        </div>
       </div>
       <div className="row wrap" style={{ alignItems: 'flex-start', gap: 20 }}>
         <section aria-label="Danh sách tác vụ" className="col" style={{ flex: '2 1 560px', minWidth: 0, gap: 12 }}>
           <div className="row wrap" style={{ gap: 6 }} role="group" aria-label="Lọc">
-            {[['all', `Tất cả · ${jobs.length}`], ['on', 'Đang bật'], ['off', 'Đang tắt'], ['err', 'Có lỗi']].map(([k, l]) => <button key={k} className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
+            {[['all', `Tất cả · ${jobs.length}`], ['nhac', `Lời nhắc · ${nRem}`], ['tu-dong', `Tự động hóa · ${jobs.length - nRem}`], ['tat', 'Đang tắt'], ['loi', 'Có lỗi']].map(([k, l]) => <button key={k} className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
           </div>
-          {jobs.length === 0 && <div className="card"><Empty expression="sleepy" title="Chưa có tác vụ nào" action={<Link className="btn btn-primary" to="/app/hen-gio/moi">Tạo tác vụ đầu tiên</Link>}>Ví dụ: 7 giờ sáng ngày thường, robot tóm tắt lịch và thời tiết.</Empty></div>}
-          {jobs.length > 0 && shown.length === 0 && <p className="muted">Không có tác vụ nào trong mục này.</p>}
+          {jobs.length === 0 && <div className="card"><Empty expression="sleepy" title="Chưa có hẹn giờ nào" action={<button className="btn btn-primary" onClick={() => setRemEdit('new')}>Thêm lời nhắc đầu tiên</button>}>Bạn cũng có thể nói với robot: “8 giờ tối nhắc mình uống thuốc”.</Empty></div>}
+          {jobs.length > 0 && shown.length === 0 && <p className="muted">{filter === 'nhac' ? 'Chưa có lời nhắc nào. Bấm “Lời nhắc” để thêm, hoặc nói với robot.' : 'Không có mục nào ở đây.'}</p>}
           <ul className="col" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 12 }}>
             {shown.map((j) => {
               const next = j.enabled ? nextRuns(j, 1)[0] : null
@@ -84,7 +92,9 @@ export default function Automations() {
                   <div className="row wrap" style={{ alignItems: 'flex-start', gap: 14 }}>
                     <span className="icon-tile" aria-hidden="true" style={{ background: TINT[j.action.type][0], color: TINT[j.action.type][1] }}><Icon name={ICON[j.action.type]} /></span>
                     <div className="col" style={{ flex: '1 1 240px', minWidth: 0, gap: 4 }}>
-                      <Link to={`/app/hen-gio/${j.id}`} style={{ color: 'var(--text)', fontWeight: 700, fontSize: 16, textDecoration: 'none' }}>{j.name || 'Tác vụ chưa đặt tên'}</Link>
+                      {isReminder(j) && simpleRepeatOf(j.trigger)
+                        ? <button type="button" className="link-btn" onClick={() => setRemEdit(j)} style={{ color: 'var(--text)', fontWeight: 700, fontSize: 16, textAlign: 'left' }}>{j.name || 'Lời nhắc chưa đặt tên'}</button>
+                        : <Link to={`/app/hen-gio/${j.id}`} style={{ color: 'var(--text)', fontWeight: 700, fontSize: 16, textDecoration: 'none' }}>{j.name || 'Tác vụ chưa đặt tên'}</Link>}
                       <span className="small" style={{ color: 'var(--text)', opacity: 0.85, lineHeight: 1.5 }}>{describeAction(j.action, byId)}</span>
                     </div>
                     <button className="btn btn-secondary btn-sm" onClick={() => run(j)} disabled={running === j.id}><Icon name={running === j.id ? 'refresh' : 'play'} size={14} />{running === j.id ? 'Đang chạy…' : 'Chạy ngay'}</button>
@@ -95,6 +105,7 @@ export default function Automations() {
                     {cron && <span className="mono" style={{ padding: '2px 8px', borderRadius: 6, background: 'var(--bg-2)', fontSize: 12 }}>{cron}</span>}
                     <span>Lần tới: <b className="num" style={{ color: 'var(--text)' }}>{!j.enabled ? 'Đang tắt' : next ? fmtRun(next) : j.trigger.type === 'event' ? 'Khi có sự kiện' : 'Không còn lần nào'}</b></span>
                     <span>Robot: <b style={{ color: 'var(--text)' }}>{j.robots.map(robotName).filter(Boolean).join(', ') || 'Chưa chọn'}</b></span>
+                    {isReminder(j) && SOURCES[j.source] && <span className="row" style={{ gap: 4 }}><Icon name={SOURCES[j.source].icon} size={14} />{SOURCES[j.source].label}</span>}
                     <span className={`badge ${!last ? 'badge-off' : last.ok ? 'badge-ok' : 'badge-err'}`} style={{ marginLeft: 'auto' }}><span className="dot" />{!last ? 'Chưa chạy' : last.ok ? `Thành công · ${relTime(last.at).toLowerCase()}` : 'Lỗi lần trước'}</span>
                   </div>
                 </li>
@@ -136,7 +147,65 @@ export default function Automations() {
           </section>
         </aside>
       </div>
+      <ReminderModal job={remEdit} onClose={() => setRemEdit(null)} />
     </div>
+  )
+}
+
+/* ======================= Lời nhắc nhanh ======================= */
+const pad2 = (n) => String(n).padStart(2, '0')
+const todayStr = () => { const d = new Date(); d.setDate(d.getDate() + (d.getHours() >= 20 ? 1 : 0)); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` }
+
+function ReminderModal({ job, onClose }) {
+  const { state, saveJob, removeJob } = useStore()
+  const robot = useCurrentRobot()
+  const toast = useToast()
+  const nav = useNavigate()
+  const open = !!job
+  const isNew = job === 'new'
+  const [f, setF] = useState(null)
+  const [err, setErr] = useState('')
+  const [del, setDel] = useState(false)
+  if (open && !f) {
+    const j = isNew ? newReminder(robot?.id) : job
+    const t = j.trigger
+    setF({ j, text: j.action.text || j.name, say: j.action.say || '', date: t.date || todayStr(), time: t.time || '08:00', rep: simpleRepeatOf(t) || 'none', robotId: j.robots[0] || robot?.id })
+  }
+  if (!open && f) { setF(null); setErr('') }
+  if (!f) return null
+  const close = () => onClose()
+  const build = () => ({ ...f.j, name: f.text.trim(), robots: [f.robotId], trigger: triggerFromSimple(f.rep, f.date, f.time, f.j.trigger), action: { ...f.j.action, type: 'say', text: f.text.trim(), say: f.say.trim() } })
+  const save = (e) => {
+    e.preventDefault()
+    if (!f.text.trim()) return setErr('Nhập nội dung cần nhắc.')
+    const j = build(); const te = triggerError(j.trigger)
+    if (te) return setErr(te)
+    saveJob(j); toast(isNew ? 'Đã thêm lời nhắc' : 'Đã lưu lời nhắc'); close()
+  }
+  const set = (p) => { setF({ ...f, ...p }); setErr('') }
+  return (
+    <>
+      <Modal open title={isNew ? 'Thêm lời nhắc' : 'Sửa lời nhắc'} icon={<span className="icon-tile" style={{ background: TINT.say[0], color: TINT.say[1] }}><Icon name="bell" /></span>} onClose={close}
+        footer={<>
+          {!isNew && <button type="button" className="btn btn-danger-ghost" style={{ marginRight: 'auto' }} onClick={() => setDel(true)}>Xóa</button>}
+          <button type="button" className="btn btn-ghost" onClick={close}>Hủy</button>
+          <button type="submit" form="rem-form" className="btn btn-primary">{isNew ? 'Thêm lời nhắc' : 'Lưu'}</button>
+        </>}>
+        <form id="rem-form" className="col" style={{ gap: 14 }} onSubmit={save}>
+          <div className="field"><label htmlFor="rm-t">Nhắc việc gì</label><input id="rm-t" className="input" value={f.text} onChange={(e) => set({ text: e.target.value })} placeholder="Ví dụ: Uống nước" /></div>
+          <div className="grid-2">
+            <div className="field"><label htmlFor="rm-d">{f.rep === 'none' ? 'Ngày' : 'Bắt đầu từ'}</label><input id="rm-d" type="date" className="input" value={f.date} onChange={(e) => set({ date: e.target.value })} /></div>
+            <div className="field"><label htmlFor="rm-h">Giờ</label><input id="rm-h" type="time" className="input" value={f.time} onChange={(e) => set({ time: e.target.value })} /></div>
+          </div>
+          <div className="field"><label htmlFor="rm-r">Lặp lại</label><select id="rm-r" className="select" value={f.rep} onChange={(e) => set({ rep: e.target.value })}>{SIMPLE_REPEAT.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></div>
+          {state.robots.length > 1 && <div className="field"><label htmlFor="rm-b">Robot nhắc</label><select id="rm-b" className="select" value={f.robotId} onChange={(e) => set({ robotId: e.target.value })}>{state.robots.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>}
+          <div className="field"><label htmlFor="rm-s">Robot sẽ nói</label><textarea id="rm-s" className="textarea" rows="2" value={f.say} onChange={(e) => set({ say: e.target.value })} placeholder="Để trống để robot tự nói theo tính cách." /></div>
+          {err && <p className="small" role="alert" style={{ color: 'var(--err)' }}>{err}</p>}
+          <button type="button" className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => { const j = build(); if (!j.name) return setErr('Nhập nội dung cần nhắc trước.'); saveJob(j); close(); nav(`/app/hen-gio/${j.id}`) }}>Cần lịch phức tạp hơn hoặc tùy chọn khác? Mở trình soạn đầy đủ</button>
+        </form>
+      </Modal>
+      <ConfirmDialog open={del} onClose={() => setDel(false)} title="Xóa lời nhắc?" confirmText="Xóa" message={`“${f.text}” sẽ bị xóa khỏi robot.`} onConfirm={() => { removeJob(f.j.id); toast('Đã xóa lời nhắc'); setDel(false); close() }} />
+    </>
   )
 }
 
@@ -183,7 +252,7 @@ function Editor({ initial, isNew }) {
   const errors = {
     name: !j.name.trim() ? 'Đặt tên cho tác vụ.' : null,
     trigger: tErr,
-    action: a.type === 'ai' && !a.prompt.trim() ? 'Viết yêu cầu cho AI.' : a.type === 'tool' && (!a.plugin || !a.tool) ? 'Chọn plugin và công cụ.' : null,
+    action: a.type === 'say' && !(a.text || '').trim() ? 'Nhập nội dung cần nhắc.' : a.type === 'ai' && !a.prompt.trim() ? 'Viết yêu cầu cho AI.' : a.type === 'tool' && (!a.plugin || !a.tool) ? 'Chọn plugin và công cụ.' : null,
     robots: j.robots.length ? null : 'Chọn ít nhất một robot.',
   }
   const hasErr = Object.values(errors).some(Boolean)
@@ -202,7 +271,7 @@ function Editor({ initial, isNew }) {
   }
   const robotNames = j.robots.map((id) => state.robots.find((r) => r.id === id)?.name).filter(Boolean).join(', ')
   const whenText = tErr ? 'Lịch chạy chưa hợp lệ' : describeTrigger(t).replace(/^(Lặp lại|Một lần|Sự kiện) · /, '')
-  const sentence = `${whenText.charAt(0).toUpperCase() + whenText.slice(1)}${t.type === 'cron' && !tErr ? ` (${t.cron})` : ''}, ${robotNames ? `robot ${robotNames}` : 'chưa chọn robot nào'} sẽ ${a.type === 'ai' ? 'làm việc bạn giao cho AI' : a.type === 'tool' ? `gọi ${a.tool || 'một công cụ plugin'}` : `chuyển sang chế độ ${MODES.find((m) => m.key === a.mode)?.label.toLowerCase()}`}.`
+  const sentence = `${whenText.charAt(0).toUpperCase() + whenText.slice(1)}${t.type === 'cron' && !tErr ? ` (${t.cron})` : ''}, ${robotNames ? `robot ${robotNames}` : 'chưa chọn robot nào'} sẽ ${a.type === 'say' ? `nhắc “${a.text || '…'}”` : a.type === 'ai' ? 'làm việc bạn giao cho AI' : a.type === 'tool' ? `gọi ${a.tool || 'một công cụ plugin'}` : `chuyển sang chế độ ${MODES.find((m) => m.key === a.mode)?.label.toLowerCase()}`}.`
   const showErr = (k) => touched && errors[k] && <span className="err-text"><Icon name="alert" size={14} /> {errors[k]}</span>
   const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
   const testFace = test === 'running' ? 'thinking' : test?.ok ? 'speaking' : test ? 'sad' : 'happy'
@@ -284,6 +353,13 @@ function Editor({ initial, isNew }) {
                 </button>
               ))}
             </div>
+            {a.type === 'say' && (<>
+              <div className="field"><label htmlFor="jtx">Nhắc việc gì</label>
+                <input id="jtx" className={`input ${touched && errors.action ? 'invalid' : ''}`} value={a.text || ''} onChange={(e) => setA({ text: e.target.value })} placeholder="Ví dụ: Uống nước" />
+                {showErr('action')}
+              </div>
+              <div className="field"><label htmlFor="jsay">Robot sẽ nói</label><textarea id="jsay" rows="2" className="textarea" value={a.say || ''} onChange={(e) => setA({ say: e.target.value })} placeholder="Để trống để robot tự nói theo tính cách." /></div>
+            </>)}
             {a.type === 'ai' && (<>
               <div className="field"><label htmlFor="jp">Yêu cầu cho AI</label>
                 <textarea id="jp" rows="4" className={`textarea ${touched && errors.action ? 'invalid' : ''}`} value={a.prompt} onChange={(e) => setA({ prompt: e.target.value })} placeholder="Ví dụ: Chào mình buổi sáng, tóm tắt lịch hôm nay và thời tiết." />

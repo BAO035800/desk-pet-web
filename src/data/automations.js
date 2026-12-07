@@ -24,6 +24,7 @@ export const EVENTS = [
   { key: 'idle', label: 'Không ai nói chuyện với robot một thời gian' },
 ]
 export const ACTIONS = [
+  { key: 'say', label: 'Nhắc bằng lời', desc: 'Robot nói một câu nhắc bạn, như lời nhắc thường', icon: 'bell' },
   { key: 'ai', label: 'Giao việc cho AI', desc: 'Viết yêu cầu bằng lời, robot tự gọi plugin cần thiết', icon: 'sparkle' },
   { key: 'tool', label: 'Gọi công cụ plugin', desc: 'Chạy đúng một công cụ với tham số cố định', icon: 'plug' },
   { key: 'mode', label: 'Đổi chế độ robot', desc: 'Ngủ, yên lặng, tập trung hay bình thường', icon: 'moon' },
@@ -151,6 +152,7 @@ export function triggerError(t) {
 export const fmtRun = (d) => `${DAY_SHORT[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 
 export function describeAction(a, manifests) {
+  if (a.type === 'say') return a.say ? `Robot nói: “${a.say}”` : 'Robot tự nói lời nhắc theo tính cách'
   if (a.type === 'ai') return `Giao việc cho AI: “${a.prompt}”`
   if (a.type === 'tool') { const m = manifests?.[a.plugin]; return `Gọi ${a.tool}${m ? ` (${m.name})` : ''}` }
   if (a.type === 'mode') { const m = MODES.find((x) => x.key === a.mode); return `Đổi chế độ: ${m?.label || a.mode}${a.mode === 'sleep' ? `, sáng ${a.brightness ?? 20}%` : ''}` }
@@ -165,7 +167,7 @@ export function newJob(robotId) {
   return {
     id: 'a' + Math.random().toString(36).slice(2, 8), name: '', enabled: true,
     trigger: { type: 'repeat', freq: 'weekly', days: [1, 2, 3, 4, 5], time: '07:00', dom: 1, every: 3, date: inDays(1), cron: '0 7 * * 1-5', event: 'calendar', before: 15, match: '', idleHours: 2, deleteAfter: true, throttle: true },
-    action: { type: 'ai', prompt: '', plugins: [], plugin: '', tool: '', args: {}, result: 'summarize', mode: 'sleep', brightness: 20, volume: 30 },
+    action: { type: 'ai', text: '', say: '', prompt: '', plugins: [], plugin: '', tool: '', args: {}, result: 'summarize', mode: 'sleep', brightness: 20, volume: 30 },
     robots: robotId ? [robotId] : [],
     options: { skipQuiet: true, catchUp: true, waitIdle: false, retry: '1', timeout: 30 },
     runs: [],
@@ -191,4 +193,47 @@ export function seedAutomations(robots = []) {
     j({ id: 'a-exam', name: 'Ôn thi cuối kỳ', enabled: false, robots: [r1 || r0].filter(Boolean), trigger: { type: 'once', date: inDays(14), time: '19:00' },
       action: { type: 'ai', prompt: 'Hỏi mình 5 câu ôn tập môn Học sâu rồi chấm điểm.', plugins: [] } }),
   ]
+}
+
+/* ---------- lời nhắc = tác vụ có hành động "Nhắc bằng lời" ---------- */
+export const isReminder = (j) => j.action.type === 'say'
+export const SOURCES = {
+  manual: { label: 'Tạo tay', icon: 'edit', cls: 'badge-off' },
+  calendar: { label: 'Từ Google Calendar', icon: 'calendar', cls: 'badge-ai' },
+  voice: { label: 'Tạo bằng giọng nói', icon: 'mic', cls: 'badge-primary' },
+}
+// Lặp lại kiểu đơn giản dùng trong form lời nhắc
+export const SIMPLE_REPEAT = [
+  { key: 'none', label: 'Một lần' },
+  { key: 'daily', label: 'Hằng ngày' },
+  { key: 'weekdays', label: 'Thứ 2 – Thứ 6' },
+  { key: 'weekly', label: 'Hằng tuần' },
+]
+export function simpleRepeatOf(t) {
+  if (t.type === 'once') return 'none'
+  if (t.type === 'repeat' && t.freq === 'daily') return 'daily'
+  if (t.type === 'repeat' && t.freq === 'weekly' && t.days?.length === 5 && [1, 2, 3, 4, 5].every((d) => t.days.includes(d))) return 'weekdays'
+  if (t.type === 'repeat' && t.freq === 'weekly' && t.days?.length === 1) return 'weekly'
+  return null // lịch phức tạp, chỉ sửa trong trình soạn đầy đủ
+}
+export function triggerFromSimple(rep, date, time, base) {
+  const dow = new Date(`${date}T${time}`).getDay()
+  if (rep === 'none') return { ...base, type: 'once', date, time, deleteAfter: true }
+  if (rep === 'daily') return { ...base, type: 'repeat', freq: 'daily', date, time }
+  if (rep === 'weekdays') return { ...base, type: 'repeat', freq: 'weekly', days: [1, 2, 3, 4, 5], date, time }
+  return { ...base, type: 'repeat', freq: 'weekly', days: [isNaN(dow) ? 1 : dow], date, time }
+}
+export function newReminder(robotId) {
+  const j = newJob(robotId)
+  return { ...j, name: '', source: 'manual', trigger: { ...j.trigger, type: 'once', time: '08:00' }, action: { ...j.action, type: 'say' } }
+}
+// Chuyển dữ liệu "Lời nhắc" cũ sang tác vụ hẹn giờ
+export function remindersToJobs(reminders = []) {
+  return reminders.map((r) => {
+    const d = new Date(r.time)
+    const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+    const j = newJob(r.robotId)
+    return { ...j, id: 'n' + String(r.id).replace(/\W/g, '').slice(0, 8), name: r.text, source: r.source || 'manual',
+      trigger: triggerFromSimple(r.repeat || 'none', date, time, j.trigger), action: { ...j.action, type: 'say', text: r.text, say: r.say || '' } }
+  })
 }

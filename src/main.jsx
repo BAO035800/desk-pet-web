@@ -8,7 +8,6 @@ import Landing from './pages/Landing.jsx'
 import { Login, Register, Forgot } from './pages/Auth.jsx'
 import AppLayout from './pages/AppLayout.jsx'
 import Robots from './pages/Robots.jsx'
-import Reminders from './pages/Reminders.jsx'
 import Account from './pages/Account.jsx'
 import Simulator from './pages/Simulator.jsx'
 import Plugins, { PluginConfig } from './pages/Plugins.jsx'
@@ -54,7 +53,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="admin" element={<Admin />} />
               <Route path="plugin" element={<Plugins />} />
               <Route path="plugin/:pid" element={<PluginConfig />} />
-              <Route path="loi-nhac" element={<Reminders />} />
+              <Route path="loi-nhac" element={<Navigate to="/app/hen-gio?loai=nhac" replace />} />
               <Route path="tai-khoan" element={<Account />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
